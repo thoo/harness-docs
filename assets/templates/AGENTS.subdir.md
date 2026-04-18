@@ -29,5 +29,5 @@ Overrides for `<<SUBSYSTEM>>/` only. Merges on top of the repo-root `AGENTS.md`;
 
 *Refer to the root `AGENTS.md` and `ARCHITECTURE.md` for project-wide conventions.*
 
-<!-- If this subsystem also has a `<<SUBSYSTEM>>/CLAUDE.md`, the recommended shape is `@AGENTS.md` on line 1 followed by Claude Code–specific additions. Subdirectory CLAUDE.md files load on demand when Claude reads files in this subtree, so the import resolves to *this* AGENTS.md. See references/claude-md-best-practices.md in the harness-docs skill for the full rubric. -->
+<!-- If this subsystem also has a `<<SUBSYSTEM>>/CLAUDE.md`, the recommended shape is an `@AGENTS.md` import near the top followed by Claude Code–specific additions (see references/claude-md-best-practices.md for the exact pattern). Subdirectory CLAUDE.md files load on demand when Claude reads files in this subtree, so the import resolves to *this* AGENTS.md. -->
 

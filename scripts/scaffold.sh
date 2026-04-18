@@ -133,7 +133,11 @@ copy_if_absent() {
     # portability between BSD and GNU sed.
     local tmp
     tmp="$(mktemp)"
-    grep -v '^| Frontend conventions' "$dst" > "$tmp" && mv "$tmp" "$dst"
+    if grep -v '^| Frontend conventions' "$dst" > "$tmp"; then
+      mv "$tmp" "$dst"
+    else
+      rm -f "$tmp"
+    fi
   fi
   printf "wrote:         %s\n" "$dst"
 }
@@ -148,9 +152,9 @@ copy_if_absent "$TEMPLATES/ARCHITECTURE.md" "$TARGET/ARCHITECTURE.md"
 # Use a tempfile instead of process substitution so we can surface find's exit
 # status; `< <(...)` swallows it under pipefail.
 DOCS_LIST="$(mktemp)"
+trap 'rm -f "$DOCS_LIST"' EXIT
 if ! find "$TEMPLATES/docs" -type f -print0 > "$DOCS_LIST"; then
   echo "find failed while walking $TEMPLATES/docs" >&2
-  rm -f "$DOCS_LIST"
   exit 1
 fi
 while IFS= read -r -d '' file; do
@@ -161,7 +165,6 @@ while IFS= read -r -d '' file; do
   fi
   copy_if_absent "$file" "$TARGET/docs/$rel"
 done < "$DOCS_LIST"
-rm -f "$DOCS_LIST"
 
 # Ensure active/ and completed/ exist with .gitkeep.
 for d in active completed; do
@@ -201,9 +204,10 @@ AGENTS.md is the portable source of truth. For each file above:
   2. Propose a migration plan to the user — portable content → AGENTS.md /
      docs/, tool-specific content stays. Include the post-migration shape of
      the tool-specific file. For CLAUDE.md the recommended shape is an
-     @AGENTS.md import on line 1 (Claude Code expands this into context at
-     session start), followed by any Claude Code-specific additions. For
-     other tools, use a brief prose pointer to AGENTS.md at the top.
+     @AGENTS.md import near the top (Claude Code expands this into context
+     at session start) followed by any Claude Code-specific additions. See
+     references/claude-md-best-practices.md for the exact pattern. For other
+     tools, use a brief prose pointer to AGENTS.md at the top.
   3. Wait for explicit approval before editing or deleting any of those files.
      This script never writes these stubs — once approved, edit the files
      directly.
