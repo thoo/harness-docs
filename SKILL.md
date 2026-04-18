@@ -16,7 +16,7 @@ Build agent-friendly documentation using the OpenAI harness engineering playbook
 - **Name, don't link.** Name files / modules / types — agents can grep. Links rot.
 - **Invariants as absences.** "X never calls Y" is more useful than "X calls Y".
 - **Reflect, don't sync.** Revisit these files 1–2× a year, not continuously.
-- **AGENTS.md is the portable source of truth.** If the repo already has `CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, `GEMINI.md`, `.windsurfrules`, or `.aider.conf.yml`, propose migrating *portable* content (schema, conventions, invariants) into AGENTS.md / `docs/`, leaving only *tool-specific* content (slash commands, hooks, IDE flags) in those files. After migration, the convention is for each tool-specific file to begin with a pointer like `Project docs live in AGENTS.md — start there`. Never migrate without user approval; if declined, fall back to cross-linking without moving content.
+- **AGENTS.md is the portable source of truth.** If the repo already has `CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, `GEMINI.md`, `.windsurfrules`, or `.aider.conf.yml`, propose migrating _portable_ content (schema, conventions, invariants) into AGENTS.md / `docs/`, leaving only _tool-specific_ content (slash commands, hooks, IDE flags) in those files. After migration, the recommended `CLAUDE.md` shape is a one-line `@AGENTS.md` import (real import — Claude Code expands the file into context) followed by any Claude Code–specific additions below. See `references/claude-md-best-practices.md` for the full rubric and the per-tool pointer patterns. Never migrate without user approval; if declined, fall back to cross-linking without moving content.
 
 ## Target Folder Layout (what gets scaffolded into the target repo)
 
@@ -61,8 +61,8 @@ repo/
 
 ### B. Existing Project
 
-1. Audit. List top-level dirs, existing docs, build/test/lint commands, known constraints. **Check for tool-specific agent docs** (`CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, `GEMINI.md`, `.windsurfrules`, `.aider.conf.yml`) and classify each section as portable (schema, conventions, never-do rules → candidates for migration) or tool-specific (slash commands, hooks, IDE flags → stay in place). Do *not* invent structure — describe what exists. Detail in `references/workflow-existing-project.md`.
-2. **Propose migration and get approval.** If portable content was found in step 1, present a short plan: what moves (section → destination), what stays, and what the tool-specific file will look like after (typically a pointer stub: `Project docs live in AGENTS.md — start there`). Wait for explicit user approval before editing any files. If the user declines, fall back to cross-linking only.
+1. Audit. List top-level dirs, existing docs, build/test/lint commands, known constraints. **Check for tool-specific agent docs** (`CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, `GEMINI.md`, `.windsurfrules`, `.aider.conf.yml`) and classify each section as portable (schema, conventions, never-do rules → candidates for migration) or tool-specific (slash commands, hooks, IDE flags → stay in place). Do _not_ invent structure — describe what exists. Detail in `references/workflow-existing-project.md`.
+2. **Propose migration and get approval.** If portable content was found in step 1, present a short plan: what moves (section → destination), what stays, and what the tool-specific file will look like after. For `CLAUDE.md` the recommended post-migration shape is an `@AGENTS.md` import followed by any Claude Code–specific additions (see `references/claude-md-best-practices.md`); for other tools, a prose pointer to `AGENTS.md` plus tool-specific content below. Wait for explicit user approval before editing any files. If the user declines, fall back to cross-linking only.
 3. Write `ARCHITECTURE.md` first — one author, one sitting. Start from the directory tree; describe what each top-level module does in one paragraph.
 4. Write `AGENTS.md`. If migration was approved, this is the new source of truth; otherwise it's a thin map that cross-links to the tool-specific file via the "Tool-Specific Agent Docs" section. Also point at any pre-existing `README.md`, `CONTRIBUTING.md`, `docs/*`.
 5. Add nested `AGENTS.md` in every top-level subsystem with its own stack (distinct language, separate `package.json` / `pyproject.toml`, distinct deploy target). Use `assets/templates/AGENTS.subdir.md`.
@@ -96,6 +96,7 @@ repo/
 - `references/principles.md` — deeper rationale from the two source articles, plus anti-patterns.
 - `references/workflow-new-project.md` — step-by-step new-project flow, including CI enforcement snippets.
 - `references/workflow-existing-project.md` — step-by-step audit flow, including grep recipes for finding invariants.
+- `references/claude-md-best-practices.md` — distilled from the official Claude Code memory docs ([link](https://code.claude.com/docs/en/memory)); the `@AGENTS.md` import pattern, what stays in `CLAUDE.md`, `.claude/rules/` path-scoped rules, and drift prevention.
 - `references/examples.md` — filled-in `AGENTS.md`, `ARCHITECTURE.md`, and nested `AGENTS.md` from a fictional project.
 
 ### Scripts

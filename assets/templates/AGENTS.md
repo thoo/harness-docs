@@ -36,9 +36,9 @@ This file is a **map**, not a manual. It points you to deeper sources of truth. 
 
 ## Tool-Specific Agent Docs
 
-AGENTS.md is the portable source of truth for this repo. Tool-specific files listed below hold *only* content that pertains to one tool (slash commands, hooks, IDE flags). By convention each begins with a pointer back to this file, e.g. `Project docs live in AGENTS.md — start there`. Delete rows that don't apply; if none do, delete this section.
+AGENTS.md is the portable source of truth for this repo. Tool-specific files listed below hold *only* content that pertains to one tool (slash commands, hooks, IDE flags). For Claude Code specifically, `CLAUDE.md` should begin with `@AGENTS.md` — that is a real import: Claude Code expands this file into its context at session start. Other tools get a prose pointer at the top. Delete rows that don't apply; if none do, delete this section.
 
-- Claude Code: `CLAUDE.md` — <<TOOL_SPECIFIC_CONTENT>>.
+- Claude Code: `CLAUDE.md` — starts with `@AGENTS.md`; below the import: <<TOOL_SPECIFIC_CONTENT>>.
 - Cursor: `.cursorrules` — <<TOOL_SPECIFIC_CONTENT>>.
 - GitHub Copilot: `.github/copilot-instructions.md` — <<TOOL_SPECIFIC_CONTENT>>.
 - Gemini: `GEMINI.md` — <<TOOL_SPECIFIC_CONTENT>>.

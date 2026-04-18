@@ -1,6 +1,6 @@
 # Examples
 
-Filled-in examples from a fictional booking platform. Copy the *shape*, not the content.
+Filled-in examples from a fictional booking platform. Copy the _shape_, not the content.
 
 ## Example: `AGENTS.md` (root)
 
@@ -22,17 +22,17 @@ pnpm lint
 
 ## Where Things Live
 
-| Looking for...            | Go to...                     |
-| ------------------------- | ---------------------------- |
-| Architecture overview     | `ARCHITECTURE.md`            |
-| Design decisions          | `docs/design-docs/`          |
-| Active exec plans         | `docs/exec-plans/active/`    |
-| Product specs             | `docs/product-specs/`        |
-| Frontend conventions      | `docs/FRONTEND.md`           |
-| Security rules            | `docs/SECURITY.md`           |
-| Reliability / SLOs        | `docs/RELIABILITY.md`        |
-| Third-party docs for LLMs | `docs/references/`           |
-| DB schema (auto-gen)      | `docs/generated/db-schema.md`|
+| Looking for...            | Go to...                      |
+| ------------------------- | ----------------------------- |
+| Architecture overview     | `ARCHITECTURE.md`             |
+| Design decisions          | `docs/design-docs/`           |
+| Active exec plans         | `docs/exec-plans/active/`     |
+| Product specs             | `docs/product-specs/`         |
+| Frontend conventions      | `docs/FRONTEND.md`            |
+| Security rules            | `docs/SECURITY.md`            |
+| Reliability / SLOs        | `docs/RELIABILITY.md`         |
+| Third-party docs for LLMs | `docs/references/`            |
+| DB schema (auto-gen)      | `docs/generated/db-schema.md` |
 
 ## Primary Subsystems
 
@@ -57,16 +57,16 @@ pnpm lint
 
 ## Owners
 
-| Area | Owner   |
-| ---- | ------- |
-| API  | @priya  |
-| Web  | @marcus |
-| Infra| @dan    |
+| Area  | Owner   |
+| ----- | ------- |
+| API   | @priya  |
+| Web   | @marcus |
+| Infra | @dan    |
 ````
 
 ## Example: `ARCHITECTURE.md`
 
-````markdown
+```markdown
 # ARCHITECTURE.md
 
 Codemap for Acme. Updated twice a year. Name files/modules — don't link.
@@ -78,18 +78,23 @@ Acme is a booking platform for independent music venues. Venue managers post eve
 ## Codemap
 
 ### `apps/web/`
+
 Next.js frontend. Entry point: `apps/web/app/page.tsx`. Owns user-facing rendering and client-side interaction. Does not touch the DB directly; all state comes from the API.
 
 ### `apps/api/`
+
 Fastify server exposing `/v1/*`. Entry point: `apps/api/src/server.ts`. Owns all DB writes. Auth middleware in `apps/api/src/mw/auth.ts`.
 
 ### `packages/db/`
+
 Prisma schema + migrations. Schema in `packages/db/schema.prisma`. Migrations auto-applied in CI via `packages/db/scripts/migrate.ts`.
 
 ### `packages/booking/`
+
 Domain logic: seat allocation, overbooking rules, hold windows. Pure functions only; no I/O. Entry point: `packages/booking/src/index.ts`.
 
 ### `infra/`
+
 Terraform + GH Actions. Environments: `dev`, `prod`. One stack per environment; no cross-env state.
 
 ## Architectural Invariants
@@ -115,12 +120,12 @@ Terraform + GH Actions. Environments: `dev`, `prod`. One stack per environment; 
 
 ---
 
-*Updated: 2026-03-01. Next review: 2026-09.*
-````
+_Updated: 2026-03-01. Next review: 2026-09._
+```
 
 ## Example: Nested `apps/web/AGENTS.md`
 
-````markdown
+```markdown
 # AGENTS.md (apps/web)
 
 Overrides for `apps/web/` only.
@@ -149,8 +154,8 @@ Overrides for `apps/web/` only.
 - Call `packages/db` directly. The API owns the DB (see root `ARCHITECTURE.md`).
 - Put secrets in client code. Server-only secrets live in route handlers.
 
-*Refer to the root `AGENTS.md` and `ARCHITECTURE.md` for project-wide conventions.*
-````
+_Refer to the root `AGENTS.md` and `ARCHITECTURE.md` for project-wide conventions._
+```
 
 ## Notes on the Examples
 

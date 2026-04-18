@@ -4,6 +4,7 @@ A skill for scaffolding and maintaining **AGENTS.md**, **ARCHITECTURE.md**, and 
 
 - [OpenAI — Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/)
 - [matklad — ARCHITECTURE.md](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html)
+- [Claude Code — How Claude remembers your project](https://code.claude.com/docs/en/memory) — CLAUDE.md location rules, `@AGENTS.md` import pattern, `.claude/rules/` for path-scoped rules. Distilled into `references/claude-md-best-practices.md`.
 
 Works for **new projects** (green-field scaffolding) and **existing projects** (audit + migrate).
 
@@ -36,12 +37,13 @@ harness-docs/
 │   ├── principles.md
 │   ├── workflow-new-project.md
 │   ├── workflow-existing-project.md
+│   ├── claude-md-best-practices.md
 │   └── examples.md
 └── scripts/
     └── scaffold.sh               # scaffold.sh <repo-root>
 ```
 
-Convention: `assets/` holds files that get copied *into* target repos (not loaded into Claude's context). `references/` holds docs Claude reads *to decide what to do*.
+Convention: `assets/` holds files that get copied _into_ target repos (not loaded into Claude's context). `references/` holds docs Claude reads _to decide what to do_.
 
 ## One-Shot Scaffold
 

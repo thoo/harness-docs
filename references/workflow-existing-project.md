@@ -50,7 +50,7 @@ ls -1 CLAUDE.md .cursorrules .github/copilot-instructions.md GEMINI.md .windsurf
 
 These are the single most important audit finding. If any exist, the team has already invested in agent-facing documentation. The default stance of this skill is:
 
-**AGENTS.md is the portable source of truth.** Tool-specific files should be *thin*, holding only content that genuinely pertains to one tool. When the skill finds a fat CLAUDE.md (or equivalent) full of portable content, the right move is to propose a migration to AGENTS.md / `docs/`, not to leave a duplicate in place.
+**AGENTS.md is the portable source of truth.** Tool-specific files should be _thin_, holding only content that genuinely pertains to one tool. When the skill finds a fat CLAUDE.md (or equivalent) full of portable content, the right move is to propose a migration to AGENTS.md / `docs/`, not to leave a duplicate in place.
 
 Capture for each tool-specific file:
 
@@ -66,18 +66,29 @@ Before editing or deleting any tool-specific file, present a plan to the user an
 - What stays: each tool-specific section, with a one-line reason.
 - What the tool-specific file looks like after: either a pointer stub (see below) or a thinned file containing only the "stays" sections.
 
-**Pointer stub pattern.** After migration, the conventional practice is to leave a minimal CLAUDE.md (or equivalent) that directs readers to AGENTS.md. Example:
+**Pointer stub pattern.** After migration, leave a minimal `CLAUDE.md` (or equivalent) that defers to `AGENTS.md`. For Claude Code, the correct shape is an `@AGENTS.md` import — a real import that Claude Code expands into context at session start, _not_ a prose "see AGENTS.md" line:
 
 ```markdown
-# CLAUDE.md
+<!-- CLAUDE.md -->
 
-Project docs live in [AGENTS.md](AGENTS.md). Start there.
+@AGENTS.md
 
-<!-- If anything Claude Code–specific is added later (slash commands, hooks,
-model preferences, tool-specific workflows), put it below this line. -->
+## Claude Code
+
+<!-- Claude Code–specific additions below: slash commands, hooks, -->
+<!-- plan mode hints, model preferences. Keep this section small. -->
 ```
 
-Suggest this pattern to the user as part of the migration plan, and apply the equivalent to `.cursorrules` (`# See AGENTS.md`), `GEMINI.md`, `.windsurfrules`, and `.aider.conf.yml` if they exist. If absolutely nothing tool-specific remains and the user prefers deleting the stub, that's fine too — ask.
+This is the pattern the official Claude Code docs recommend for repos that use AGENTS.md. See `references/claude-md-best-practices.md` for the full rubric (mechanics, what stays, drift prevention, `.claude/rules/` for path-scoped rules).
+
+For other tools, use the equivalent deferral syntax or a brief prose pointer (none of them support `@`-style imports today, so content will either live alongside AGENTS.md or be cross-linked only):
+
+- `.cursorrules` — `# Project docs live in AGENTS.md. See that file.`
+- `GEMINI.md` — same prose pointer.
+- `.windsurfrules` — same.
+- `.aider.conf.yml` — prose comment at top; tool-specific YAML keys below.
+
+Suggest this pattern to the user as part of the migration plan. If absolutely nothing tool-specific remains and the user prefers deleting the stub, that's fine too — ask.
 
 **Never migrate silently.** If the user declines, fall back to the older cross-link-only stance: AGENTS.md points at CLAUDE.md via the "Tool-Specific Agent Docs" section and content is not moved.
 

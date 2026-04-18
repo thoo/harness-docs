@@ -14,7 +14,7 @@ Two source articles. Read the relevant one before making a judgment call.
 
 ## From matklad — "ARCHITECTURE.md"
 
-1. **The 10× problem.** It takes 2× more time to write a patch when you're unfamiliar with a project — but 10× more time to figure out *where* the code should go. ARCHITECTURE.md attacks the 10×.
+1. **The 10× problem.** It takes 2× more time to write a patch when you're unfamiliar with a project — but 10× more time to figure out _where_ the code should go. ARCHITECTURE.md attacks the 10×.
 2. **Codemap, not atlas.** "A map of a country, not an atlas of maps of its states." Describe the shape at module granularity, no deeper.
 3. **Answer two questions.** Where is the thing that does X? What does the thing I'm looking at do?
 4. **Name, don't link.** Links rot. Names are greppable.
@@ -28,13 +28,13 @@ Two source articles. Read the relevant one before making a judgment call.
 
 These two documents are complementary, not redundant:
 
-| File              | Purpose                          | Answers                                      |
-| ----------------- | -------------------------------- | -------------------------------------------- |
-| `AGENTS.md`       | Operating instructions           | How do I work in this repo?                  |
-| `ARCHITECTURE.md` | Structural map                   | How is this repo put together?               |
-| `docs/`           | Everything deeper                | Why, when, what else?                        |
+| File              | Purpose                | Answers                        |
+| ----------------- | ---------------------- | ------------------------------ |
+| `AGENTS.md`       | Operating instructions | How do I work in this repo?    |
+| `ARCHITECTURE.md` | Structural map         | How is this repo put together? |
+| `docs/`           | Everything deeper      | Why, when, what else?          |
 
-AGENTS.md says *how to work*. ARCHITECTURE.md says *how it's built*. Everything else lives under `docs/`.
+AGENTS.md says _how to work_. ARCHITECTURE.md says _how it's built_. Everything else lives under `docs/`.
 
 ## Anti-Patterns
 
