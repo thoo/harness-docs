@@ -16,6 +16,7 @@ Build agent-friendly documentation using the OpenAI harness engineering playbook
 - **Name, don't link.** Name files / modules / types — agents can grep. Links rot.
 - **Invariants as absences.** "X never calls Y" is more useful than "X calls Y".
 - **Reflect, don't sync.** Revisit these files 1–2× a year, not continuously.
+- **AGENTS.md is the portable source of truth.** If the repo already has `CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, `GEMINI.md`, `.windsurfrules`, or `.aider.conf.yml`, propose migrating *portable* content (schema, conventions, invariants) into AGENTS.md / `docs/`, leaving only *tool-specific* content (slash commands, hooks, IDE flags) in those files. After migration, the convention is for each tool-specific file to begin with a pointer like `Project docs live in AGENTS.md — start there`. Never migrate without user approval; if declined, fall back to cross-linking without moving content.
 
 ## Target Folder Layout (what gets scaffolded into the target repo)
 
@@ -24,8 +25,9 @@ repo/
 ├── AGENTS.md                 # ~100 lines, map + pointers
 ├── ARCHITECTURE.md           # codemap
 ├── docs/
+│   ├── README.md             # index of the docs/ tree
 │   ├── DESIGN.md             # design approach
-│   ├── FRONTEND.md           # frontend conventions (if applicable)
+│   ├── FRONTEND.md           # frontend conventions (only if applicable)
 │   ├── SECURITY.md           # security rules
 │   ├── RELIABILITY.md        # SLOs, error handling
 │   ├── PRODUCT_SENSE.md      # product principles
@@ -59,11 +61,12 @@ repo/
 
 ### B. Existing Project
 
-1. Audit. List top-level dirs, existing docs, build/test/lint commands, known constraints. Do *not* invent structure — describe what exists. Detail in `references/workflow-existing-project.md`.
-2. Write `ARCHITECTURE.md` first — one author, one sitting. Start from the directory tree; describe what each top-level module does in one paragraph.
-3. Write `AGENTS.md` as a thin map pointing at both new `docs/` stubs and any pre-existing docs. Migrate content gradually; never delete.
-4. Add nested `AGENTS.md` in every top-level subsystem with its own stack (distinct language, separate `package.json` / `pyproject.toml`, distinct deploy target). Use `assets/templates/AGENTS.subdir.md`.
-5. Enforce mechanically. CI: `AGENTS.md` under line limit, cross-links resolve, `docs/generated/*` matches regen output.
+1. Audit. List top-level dirs, existing docs, build/test/lint commands, known constraints. **Check for tool-specific agent docs** (`CLAUDE.md`, `.cursorrules`, `.github/copilot-instructions.md`, `GEMINI.md`, `.windsurfrules`, `.aider.conf.yml`) and classify each section as portable (schema, conventions, never-do rules → candidates for migration) or tool-specific (slash commands, hooks, IDE flags → stay in place). Do *not* invent structure — describe what exists. Detail in `references/workflow-existing-project.md`.
+2. **Propose migration and get approval.** If portable content was found in step 1, present a short plan: what moves (section → destination), what stays, and what the tool-specific file will look like after (typically a pointer stub: `Project docs live in AGENTS.md — start there`). Wait for explicit user approval before editing any files. If the user declines, fall back to cross-linking only.
+3. Write `ARCHITECTURE.md` first — one author, one sitting. Start from the directory tree; describe what each top-level module does in one paragraph.
+4. Write `AGENTS.md`. If migration was approved, this is the new source of truth; otherwise it's a thin map that cross-links to the tool-specific file via the "Tool-Specific Agent Docs" section. Also point at any pre-existing `README.md`, `CONTRIBUTING.md`, `docs/*`.
+5. Add nested `AGENTS.md` in every top-level subsystem with its own stack (distinct language, separate `package.json` / `pyproject.toml`, distinct deploy target). Use `assets/templates/AGENTS.subdir.md`.
+6. Enforce mechanically. CI: `AGENTS.md` under line limit, cross-links resolve, `docs/generated/*` matches regen output.
 
 ## Rules of Thumb
 
@@ -97,4 +100,4 @@ repo/
 
 ### Scripts
 
-- `scripts/scaffold.sh <repo-root>` — one-shot scaffolder. Copies `assets/templates/` into the target. Never overwrites existing files. Ensures `exec-plans/{active,completed}/` exist with `.gitkeep`.
+- `scripts/scaffold.sh <repo-root> [--with-frontend | --no-frontend]` — one-shot scaffolder. Copies `assets/templates/` into the target. Never overwrites existing files. Auto-detects frontend projects (React/Vue/Svelte/Next/Angular/Astro, or top-level `index.html`) to decide whether to scaffold `docs/FRONTEND.md`; override with the flags. Detects existing tool-specific agent docs (`CLAUDE.md`, `.cursorrules`, etc.) and prints them so you know what to cross-link from AGENTS.md. Ensures `exec-plans/{active,completed}/` exist with `.gitkeep`.

@@ -40,6 +40,47 @@ Skim `README.md`, `CONTRIBUTING.md`, and top-level inline comments for "do not" 
 
 Look for: separate `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`; different languages; independent deployable targets. Each one is a candidate for its own `AGENTS.md`.
 
+**Tool-specific agent docs**
+
+Check for files written for a specific AI tool:
+
+```bash
+ls -1 CLAUDE.md .cursorrules .github/copilot-instructions.md GEMINI.md .windsurfrules .aider.conf.yml 2>/dev/null
+```
+
+These are the single most important audit finding. If any exist, the team has already invested in agent-facing documentation. The default stance of this skill is:
+
+**AGENTS.md is the portable source of truth.** Tool-specific files should be *thin*, holding only content that genuinely pertains to one tool. When the skill finds a fat CLAUDE.md (or equivalent) full of portable content, the right move is to propose a migration to AGENTS.md / `docs/`, not to leave a duplicate in place.
+
+Capture for each tool-specific file:
+
+- **Portable content** — schema, conventions, directory structure, invariants, never-do rules, architectural facts. Works for any agent. **Migration target.**
+- **Tool-specific content** — slash commands, hooks, IDE-specific flags, model selection, tool-specific workflows. **Stays in place.**
+- **Authority** — after migration, AGENTS.md is authoritative; tool-specific files only override within their tool's scope.
+
+### 1a. Propose migration (approval required)
+
+Before editing or deleting any tool-specific file, present a plan to the user and wait for explicit approval. The plan should be a short list:
+
+- What moves: each portable section → its destination (`AGENTS.md`, `docs/DESIGN.md`, `docs/SCHEMA.md`, etc.).
+- What stays: each tool-specific section, with a one-line reason.
+- What the tool-specific file looks like after: either a pointer stub (see below) or a thinned file containing only the "stays" sections.
+
+**Pointer stub pattern.** After migration, the conventional practice is to leave a minimal CLAUDE.md (or equivalent) that directs readers to AGENTS.md. Example:
+
+```markdown
+# CLAUDE.md
+
+Project docs live in [AGENTS.md](AGENTS.md). Start there.
+
+<!-- If anything Claude Code–specific is added later (slash commands, hooks,
+model preferences, tool-specific workflows), put it below this line. -->
+```
+
+Suggest this pattern to the user as part of the migration plan, and apply the equivalent to `.cursorrules` (`# See AGENTS.md`), `GEMINI.md`, `.windsurfrules`, and `.aider.conf.yml` if they exist. If absolutely nothing tool-specific remains and the user prefers deleting the stub, that's fine too — ask.
+
+**Never migrate silently.** If the user declines, fall back to the older cross-link-only stance: AGENTS.md points at CLAUDE.md via the "Tool-Specific Agent Docs" section and content is not moved.
+
 ### 2. Write `ARCHITECTURE.md` first
 
 This gives you a codemap to hang everything else on. Do it in one sitting.
@@ -69,9 +110,12 @@ Point it at:
 
 - `ARCHITECTURE.md`
 - Any existing `README.md`, `CONTRIBUTING.md`, `docs/*` (use their existing paths).
+- Tool-specific agent docs found in the audit (`CLAUDE.md`, `.cursorrules`, etc.) via the Tool-Specific Agent Docs section.
 - New `docs/` stubs you're creating.
 
 Don't migrate content into `docs/` yet — just point. This keeps the first PR small and reviewable.
+
+**Rule of thumb for CLAUDE.md / equivalents (post-migration):** AGENTS.md owns portable content. Tool-specific files contain only what's tool-specific (slash commands, hooks, IDE flags) and begin with a pointer to AGENTS.md. If the user declined migration in step 1a, AGENTS.md instead cross-links to the full tool-specific file and does not duplicate its contents.
 
 ### 4. Scaffold `docs/`
 
