@@ -48,15 +48,16 @@ Convention: `assets/` holds files that get copied _into_ target repos (not loade
 ## One-Shot Scaffold
 
 ```bash
-bash scripts/scaffold.sh /path/to/repo
+bash scripts/scaffold.sh /path/to/repo [--with-frontend | --no-frontend]
 ```
 
-Copies the `assets/templates/` tree into the target. Existing files are preserved (never overwritten). After scaffolding, fill in the `<<PLACEHOLDER>>` markers.
+Copies the `assets/templates/` tree into the target. Existing files are preserved (never overwritten). Auto-detects frontend projects (React/Vue/Svelte/Next/Angular) to decide whether to scaffold `docs/FRONTEND.md`; override with the flags. Flags and reports any existing tool-specific agent docs (`CLAUDE.md`, `.cursorrules`, `GEMINI.md`, etc.) so you know what to cross-link or propose migrating. After scaffolding, fill in the `<<PLACEHOLDER>>` markers.
 
-## Philosophy in Three Lines
+## Philosophy in Four Lines
 
 1. `AGENTS.md` is a **map**, not a manual. ~100 lines. Points at `docs/`.
 2. `ARCHITECTURE.md` is a **codemap**. Names things, doesn't link.
 3. `docs/` is the knowledge base — design decisions, exec plans, specs, third-party refs, generated artifacts.
+4. `AGENTS.md` is the **portable source of truth**. `CLAUDE.md` and other tool-specific files stay thin and defer to it (`@AGENTS.md` import for Claude Code).
 
 See `SKILL.md` for the full playbook.
