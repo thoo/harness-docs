@@ -22,10 +22,11 @@ This file is a **map**, not a manual. It points you to deeper sources of truth. 
 | Looking for...                  | Go to...                            |
 | ------------------------------- | ----------------------------------- |
 | Architecture overview           | `ARCHITECTURE.md`                   |
-| Design decisions                | `docs/design-docs/`                 |
+| Design approach                 | `docs/DESIGN.md`                    |
+| Design decisions (catalogued)   | `docs/design-docs/`                 |
 | Active execution plans          | `docs/exec-plans/active/`           |
 | Product specs                   | `docs/product-specs/`               |
-| Frontend conventions            | `docs/FRONTEND.md`                  |
+| Frontend conventions (if any)   | `docs/FRONTEND.md`                  |
 | Security rules                  | `docs/SECURITY.md`                  |
 | Reliability / SLOs              | `docs/RELIABILITY.md`               |
 | Product principles              | `docs/PRODUCT_SENSE.md`             |

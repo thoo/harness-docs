@@ -51,7 +51,7 @@ Convention: `assets/` holds files that get copied _into_ target repos (not loade
 bash scripts/scaffold.sh /path/to/repo [--with-frontend | --no-frontend]
 ```
 
-Copies the `assets/templates/` tree into the target. Existing files are preserved (never overwritten). Auto-detects frontend projects (React/Vue/Svelte/Next/Angular) to decide whether to scaffold `docs/FRONTEND.md`; override with the flags. Flags and reports any existing tool-specific agent docs (`CLAUDE.md`, `.cursorrules`, `GEMINI.md`, etc.) so you know what to cross-link or propose migrating. After scaffolding, fill in the `<<PLACEHOLDER>>` markers.
+Copies the `assets/templates/` tree into the target. Existing files are preserved (never overwritten). Auto-detects frontend projects by inspecting `package.json` for common frontend framework dependencies (React, Vue, Svelte, Next, Nuxt, Astro, Angular, SolidJS, Preact, Remix, SvelteKit), a top-level `index.html`, or `angular.json`, to decide whether to scaffold `docs/FRONTEND.md`; override with `--with-frontend` / `--no-frontend`. Reports any existing tool-specific agent docs (`CLAUDE.md`, `.cursorrules`, `GEMINI.md`, etc.) so you know what to cross-link or propose migrating. After scaffolding, fill in the `<<PLACEHOLDER>>` markers.
 
 ## Philosophy in Four Lines
 

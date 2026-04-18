@@ -9,9 +9,9 @@
 #
 # Frontend detection:
 #   By default, FRONTEND.md is only scaffolded if the target looks like a
-#   frontend project (React/Vue/Svelte/Next/Angular/Astro in package.json, or
-#   a top-level index.html, or angular.json). Override with --with-frontend or
-#   --no-frontend.
+#   frontend project: package.json with React/Vue/Svelte/Next/Nuxt/Astro/
+#   Angular/SolidJS/Preact/Remix/SvelteKit in its deps, or a top-level
+#   index.html, or angular.json. Override with --with-frontend / --no-frontend.
 #
 # Agent-doc detection:
 #   If the target already has CLAUDE.md, .cursorrules, GEMINI.md, etc., this
@@ -30,7 +30,7 @@ while [[ $# -gt 0 ]]; do
     -h|--help)
       sed -n '2,20p' "$0"
       exit 0 ;;
-    --*)
+    --*|-?*)
       echo "Unknown flag: $1" >&2
       exit 2 ;;
     *)
@@ -64,9 +64,21 @@ fi
 
 has_frontend() {
   local target="$1"
-  if [[ -f "$target/package.json" ]] \
-    && grep -qE '"(react|vue|svelte|next|astro|@angular/core|solid-js|preact|remix|@sveltejs/kit|nuxt)"' "$target/package.json"; then
-    return 0
+  # Match keys like `"react":` so we don't false-positive on descriptions or
+  # keywords that happen to mention a framework. grep exit 2 = read error,
+  # distinct from "no match" (1); surface it.
+  if [[ -f "$target/package.json" ]]; then
+    if [[ ! -r "$target/package.json" ]]; then
+      echo "warning: $target/package.json exists but is not readable" >&2
+    else
+      local rc=0
+      grep -qE '"(react|vue|svelte|next|astro|@angular/core|solid-js|preact|remix|@sveltejs/kit|nuxt)"[[:space:]]*:' "$target/package.json" || rc=$?
+      case "$rc" in
+        0) return 0 ;;
+        1) : ;; # no match, keep checking
+        *) echo "warning: grep failed reading $target/package.json (exit $rc)" >&2 ;;
+      esac
+    fi
   fi
   [[ -f "$target/index.html" ]] && return 0
   [[ -f "$target/angular.json" ]] && return 0
@@ -111,8 +123,18 @@ copy_if_absent() {
     printf "skip (exists): %s\n" "$dst"
     return
   fi
-  mkdir -p "$(dirname "$dst")"
-  cp "$src" "$dst"
+  mkdir -p "$(dirname "$dst")" || { echo "failed to create $(dirname "$dst")" >&2; exit 1; }
+  cp "$src" "$dst" || { echo "failed to copy $src -> $dst" >&2; exit 1; }
+  # Strip the conditional Frontend row when scaffolding into a non-frontend
+  # project; avoids shipping a broken cross-link that the user must notice
+  # and delete by hand.
+  if [[ "$dst" == "$TARGET/AGENTS.md" && "$INCLUDE_FRONTEND" -eq 0 ]]; then
+    # Delete the Frontend conventions table row in-place. Use a temp file for
+    # portability between BSD and GNU sed.
+    local tmp
+    tmp="$(mktemp)"
+    grep -v '^| Frontend conventions' "$dst" > "$tmp" && mv "$tmp" "$dst"
+  fi
   printf "wrote:         %s\n" "$dst"
 }
 
@@ -122,14 +144,24 @@ copy_if_absent "$TEMPLATES/ARCHITECTURE.md" "$TARGET/ARCHITECTURE.md"
 
 # docs tree — walk every file under templates/docs/, skipping FRONTEND.md
 # when the target is not a frontend project.
+#
+# Use a tempfile instead of process substitution so we can surface find's exit
+# status; `< <(...)` swallows it under pipefail.
+DOCS_LIST="$(mktemp)"
+if ! find "$TEMPLATES/docs" -type f -print0 > "$DOCS_LIST"; then
+  echo "find failed while walking $TEMPLATES/docs" >&2
+  rm -f "$DOCS_LIST"
+  exit 1
+fi
 while IFS= read -r -d '' file; do
-  rel="${file#$TEMPLATES/docs/}"
+  rel="${file#"$TEMPLATES/docs/"}"
   if [[ "$rel" == "FRONTEND.md" && "$INCLUDE_FRONTEND" -eq 0 ]]; then
     printf "skip (no frontend): %s\n" "$TARGET/docs/$rel"
     continue
   fi
   copy_if_absent "$file" "$TARGET/docs/$rel"
-done < <(find "$TEMPLATES/docs" -type f -print0)
+done < "$DOCS_LIST"
+rm -f "$DOCS_LIST"
 
 # Ensure active/ and completed/ exist with .gitkeep.
 for d in active completed; do
@@ -137,13 +169,18 @@ for d in active completed; do
   mkdir -p "$dir"
   keep="$dir/.gitkeep"
   if [[ ! -e "$keep" ]]; then
-    : > "$keep"
+    touch "$keep"
     printf "wrote:         %s\n" "$keep"
   fi
 done
 
-# Note existing tool-specific agent docs.
-EXISTING_AGENT_DOCS="$(detect_agent_docs "$TARGET")"
+# Note existing tool-specific agent docs. Use a list built line-by-line to
+# avoid word-splitting on IFS (paths can contain spaces in principle).
+AGENT_DOCS_LIST=""
+while IFS= read -r line; do
+  [[ -z "$line" ]] && continue
+  AGENT_DOCS_LIST+="  - $line"$'\n'
+done < <(detect_agent_docs "$TARGET")
 
 cat <<EOF
 
@@ -152,24 +189,29 @@ Scaffold complete.
 Frontend: $([[ "$INCLUDE_FRONTEND" -eq 1 ]] && echo "included" || echo "skipped") ($FRONTEND_REASON)
 EOF
 
-if [[ -n "$EXISTING_AGENT_DOCS" ]]; then
+if [[ -n "$AGENT_DOCS_LIST" ]]; then
   cat <<EOF
 
 Existing tool-specific agent docs detected:
-$(printf '  - %s\n' $EXISTING_AGENT_DOCS)
+${AGENT_DOCS_LIST%$'\n'}
 
 AGENTS.md is the portable source of truth. For each file above:
   1. Classify its sections as portable (schema, conventions, invariants) or
      tool-specific (slash commands, hooks, IDE flags).
   2. Propose a migration plan to the user — portable content → AGENTS.md /
      docs/, tool-specific content stays. Include the post-migration shape of
-     the tool-specific file (typically a pointer stub:
-     "Project docs live in AGENTS.md — start there").
+     the tool-specific file. For CLAUDE.md the recommended shape is an
+     @AGENTS.md import on line 1 (Claude Code expands this into context at
+     session start), followed by any Claude Code-specific additions. For
+     other tools, use a brief prose pointer to AGENTS.md at the top.
   3. Wait for explicit approval before editing or deleting any of those files.
+     This script never writes these stubs — once approved, edit the files
+     directly.
   4. If declined, fall back to cross-linking via the AGENTS.md "Tool-Specific
      Agent Docs" section without moving content.
 
-See references/workflow-existing-project.md for the full migration rubric.
+See references/workflow-existing-project.md and
+references/claude-md-best-practices.md for the full migration rubric.
 EOF
 fi
 
@@ -180,6 +222,17 @@ Next steps:
   2. Edit $TARGET/ARCHITECTURE.md — draft the Codemap section from your top-level dirs.
   3. Stub each $TARGET/docs/*.md with at least "why this doc exists" + one section.
   4. Commit. Consider adding a CI check for AGENTS.md line count and cross-link validity.
+EOF
+
+if [[ "$INCLUDE_FRONTEND" -eq 0 ]]; then
+  cat <<EOF
+
+Note: FRONTEND.md was not scaffolded; the "Frontend conventions" row was
+removed from AGENTS.md automatically. Pass --with-frontend to keep both.
+EOF
+fi
+
+cat <<EOF
 
 See $SKILL_ROOT/references/ for the two workflows (new-project / existing-project) and more examples.
 EOF

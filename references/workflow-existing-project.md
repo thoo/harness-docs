@@ -62,11 +62,13 @@ Capture for each tool-specific file:
 
 Before editing or deleting any tool-specific file, present a plan to the user and wait for explicit approval. The plan should be a short list:
 
-- What moves: each portable section → its destination (`AGENTS.md`, `docs/DESIGN.md`, `docs/SCHEMA.md`, etc.).
+- What moves: each portable section → its destination (`AGENTS.md`, `docs/DESIGN.md`, `docs/design-docs/...`, etc.).
 - What stays: each tool-specific section, with a one-line reason.
 - What the tool-specific file looks like after: either a pointer stub (see below) or a thinned file containing only the "stays" sections.
 
-**Pointer stub pattern.** After migration, leave a minimal `CLAUDE.md` (or equivalent) that defers to `AGENTS.md`. For Claude Code, the correct shape is an `@AGENTS.md` import — a real import that Claude Code expands into context at session start, _not_ a prose "see AGENTS.md" line:
+The scaffolder does not write these stubs. You — the agent applying this skill — edit the tool-specific file directly once the user approves, applying the shape shown below.
+
+**Pointer stub pattern (agent-written, post-approval).** After migration, leave a minimal `CLAUDE.md` (or equivalent) that defers to `AGENTS.md`. For Claude Code, the correct shape is an `@AGENTS.md` import — a real import that Claude Code expands into context at session start, _not_ a prose "see AGENTS.md" line:
 
 ```markdown
 <!-- CLAUDE.md -->
