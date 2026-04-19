@@ -6,4 +6,5 @@ __pycache__/
 *.pyc
 .venv/
 node_modules/
+package-lock.json.bak
 .claude/settings.local.json
