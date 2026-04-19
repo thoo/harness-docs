@@ -125,18 +125,25 @@ copy_if_absent() {
   fi
   mkdir -p "$(dirname "$dst")" || { echo "failed to create $(dirname "$dst")" >&2; exit 1; }
   cp "$src" "$dst" || { echo "failed to copy $src -> $dst" >&2; exit 1; }
-  # Strip the conditional Frontend row when scaffolding into a non-frontend
-  # project; avoids shipping a broken cross-link that the user must notice
-  # and delete by hand.
-  if [[ "$dst" == "$TARGET/AGENTS.md" && "$INCLUDE_FRONTEND" -eq 0 ]]; then
-    # Delete the Frontend conventions table row in-place. Use a temp file for
-    # portability between BSD and GNU sed.
-    local tmp
-    tmp="$(mktemp)"
-    if grep -v '^| Frontend conventions' "$dst" > "$tmp"; then
-      mv "$tmp" "$dst"
-    else
-      rm -f "$tmp"
+  # Strip the conditional Frontend references when scaffolding into a
+  # non-frontend project; avoids shipping a broken cross-link that the user
+  # must notice and delete by hand.
+  if [[ "$INCLUDE_FRONTEND" -eq 0 ]]; then
+    local pattern=""
+    if [[ "$dst" == "$TARGET/AGENTS.md" ]]; then
+      pattern='^| Frontend conventions'
+    elif [[ "$dst" == "$TARGET/docs/README.md" ]]; then
+      pattern='^- \[FRONTEND\.md\]'
+    fi
+    if [[ -n "$pattern" ]]; then
+      # Use a temp file for portability between BSD and GNU sed.
+      local tmp
+      tmp="$(mktemp)"
+      if grep -v "$pattern" "$dst" > "$tmp"; then
+        mv "$tmp" "$dst"
+      else
+        rm -f "$tmp"
+      fi
     fi
   fi
   printf "wrote:         %s\n" "$dst"
