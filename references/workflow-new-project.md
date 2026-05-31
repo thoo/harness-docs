@@ -35,10 +35,14 @@ Adapting the `examples.md` shape, fill in:
 
 ### 4. Author `ARCHITECTURE.html`
 
-Adapt `examples/04-code-understanding.html`, and **borrow its visual codemap** —
-pull the module/data-flow diagram from `examples/13-flowchart-diagram.html` so the
-architecture is shown, not just described. Leave `<span class="ph">&lt;&lt;...&gt;&gt;</span>`
-placeholders for anything you can't fill yet; keep the warm aesthetic from `html-style.md`.
+Start the file by copying the shell: `cp assets/template.html <repo>/ARCHITECTURE.html`
+(never hand-write the CSS). Then compose the codemap from the gallery — adapt
+`examples/04-code-understanding.html` and **borrow its visual codemap** by pulling
+the module/data-flow diagram from `examples/13-flowchart-diagram.html`, mixing in
+others (`10-svg-illustrations`, `11-status-report`, …) as the architecture needs.
+Fill the `<!-- … -->` slots; leave `<span class="ph">&lt;&lt;...&gt;&gt;</span>`
+placeholders for anything you can't fill yet. Run `bash scripts/check-doc.sh <file>`
+when done.
 
 - **Overview:** one paragraph bird's-eye.
 - **Codemap:** list every top-level directory you expect to exist, one paragraph each. OK if some don't exist yet — the doc documents the plan.
@@ -50,7 +54,7 @@ placeholders for anything you can't fill yet; keep the warm aesthetic from `html
 
 Walk `SKILL.md` → "What gets created" against what you actually know (ask the user: security surface? deployed service? roadmap? product principles?). Create a doc **only** when you can fill it with ≥1 real, repo-specific section right now. Green-field repos usually warrant few or none — that's expected; don't pre-create stubs.
 
-For each doc you do create, adapt the closest gallery example (mapping in `SKILL.md` → "Authoring the HTML"), open with a "why this doc exists" lede, and write at least one real section. **Carry over at least one visual from the example** — a diagram, chart, panel, or table — so the page reads like the gallery, not a wall of text.
+For each doc you do create, `cp assets/template.html <target>` (never hand-write the CSS), then compose from the gallery (mapping in `SKILL.md` → "Authoring the HTML"): open with a "why this doc exists" lede, and write at least one real section. **Carry over at least one visual from an example** — a diagram, chart, panel, or table — so the page reads like the gallery, not a wall of text. Run `bash scripts/check-doc.sh <target>` afterward.
 
 Only when a folder actually has entries do its index files exist (`design-docs/index.html`, `product-specs/index.html`, `exec-plans/README.html`) — a short catalogue page, adapted from `examples/index.html`.
 

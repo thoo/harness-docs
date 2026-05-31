@@ -27,24 +27,28 @@ Then invoke from Claude Code with a trigger phrase such as:
 ```
 harness-docs/
 ├── SKILL.md                      # skill entry point (read first)
+├── assets/
+│   └── template.html             # the canonical HTML shell — cp into every doc
+├── scripts/
+│   └── check-doc.sh              # asserts a doc embeds the shell (TOC, ::selection, …)
 └── references/                   # everything the skill reads to decide what to do
     ├── principles.md
     ├── workflow-new-project.md
     ├── workflow-existing-project.md
     ├── claude-md-best-practices.md
-    ├── html-style.md             # warm-aesthetic HTML guide (tokens + base CSS)
+    ├── html-style.md             # the *why*: palette + rules (CSS lives in the asset)
     ├── examples.md               # markdown AGENTS.md shapes to adapt
     └── examples/                 # 20-artifact HTML gallery (gold standard to adapt)
 ```
 
 ## How It Works
 
-There is no copy-a-template step, and the skill **does not pour the whole `docs/` tree**. It **decides** what a repo needs: `AGENTS.md` + `ARCHITECTURE.html` are always created; every other doc is added only when there's real, repo-specific content for it (see `SKILL.md` → "What gets created"). The minimal output for a small repo is just those two files.
+The skill **does not pour the whole `docs/` tree**. It **decides** what a repo needs: `AGENTS.md` + `ARCHITECTURE.html` are always created; every other doc is added only when there's real, repo-specific content for it (see `SKILL.md` → "What gets created"). The minimal output for a small repo is just those two files. Each HTML doc starts from one canonical shell (`assets/template.html`, copied verbatim), then its content is composed from the gallery.
 
 When a doc is warranted, the skill **authors it in place** by adapting reference material:
 
 - `AGENTS.md` (and nested `AGENTS.md`) — markdown, the agent-read source of truth. Adapt the shapes in `references/examples.md` (copy the shape, not the content).
-- `ARCHITECTURE.html`, and any `index.html` / `docs/**` it decides to create — standalone single-file HTML in the warm aesthetic. Adapt the closest of the 20 gallery examples in `references/examples/` (tokens + base CSS from `references/html-style.md`), **always carrying over a visual** — a diagram, flowchart, chart, or panel — so the output is illustrative, not a wall of text.
+- `ARCHITECTURE.html`, and any `index.html` / `docs/**` it decides to create — standalone single-file HTML in the warm aesthetic. The shell is **copied verbatim** from `assets/template.html` (`cp`, never retyped — that's what keeps the sticky TOC, `::selection`, and contrast-safe styles correct), then `<main>` is **composed from the gallery** in `references/examples/`, **always carrying over a visual** — a diagram, flowchart, chart, or panel. `scripts/check-doc.sh` verifies the shell survived.
 
 `index.html` is created only when there are ≥2 HTML docs to tie together. Existing files are never overwritten. `docs/FRONTEND.html` is authored only for frontend projects (a `package.json` with a frontend framework dep, a top-level `index.html`, or `angular.json`). Any existing tool-specific agent docs (`CLAUDE.md`, `.cursorrules`, `GEMINI.md`, etc.) are detected so portable content can be migrated into `AGENTS.md` with your approval. Leave `<<PLACEHOLDER>>` markers for anything you can't fill yet.
 
