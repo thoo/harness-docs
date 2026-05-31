@@ -96,7 +96,7 @@ Suggest this pattern to the user as part of the migration plan. If absolutely no
 
 ### 2. Write `ARCHITECTURE.html` first
 
-This gives you a codemap to hang everything else on. Do it in one sitting. Adapt `examples/04-code-understanding.html`, and **borrow the module/data-flow diagram from `examples/13-flowchart-diagram.html`** so the architecture is shown, not just described. Use the markup/aesthetic in `html-style.md`.
+This gives you a codemap to hang everything else on. Do it in one sitting. Start the file with `cp assets/template.html ARCHITECTURE.html` (never hand-write the CSS), then compose: adapt `examples/04-code-understanding.html` and **borrow the module/data-flow diagram from `examples/13-flowchart-diagram.html`** so the architecture is shown, not just described, mixing in other examples as needed. See `html-style.md` for the aesthetic; run `bash scripts/check-doc.sh ARCHITECTURE.html` when done.
 
 For each top-level directory, write one paragraph: what it is + entry point. If you can't explain a directory in a paragraph, that's a signal it needs deeper docs later (→ `docs/design-docs/`), not that `ARCHITECTURE.html` should grow.
 
@@ -134,7 +134,7 @@ Don't migrate content into `docs/` yet — just point. This keeps the first PR s
 
 Don't pour the tree. Map what step 1 surfaced onto `SKILL.md` → "What gets created": existing security notes → `docs/SECURITY.html`, runbooks/SLOs → `docs/RELIABILITY.html`, an ADR folder → `docs/design-docs/`, a roadmap → `docs/PLANS.html`, and so on. Create a doc only when you have ≥1 real section for it; skip the rest (their absence is correct until content exists). Never overwrite existing files.
 
-Author each doc you do create by adapting the closest gallery example (mapping in `SKILL.md` → "Authoring the HTML"): open with a "why this doc exists" lede, write one real section, and **carry over at least one visual** from the example — diagram, chart, panel, or table — so the page isn't a wall of prose. Tokens/base CSS from `html-style.md`. Create `index.html` only if ≥2 HTML docs exist, linking only docs that exist.
+For each doc you create, `cp assets/template.html <target>`, then compose from the gallery (mapping in `SKILL.md` → "Authoring the HTML"): open with a "why this doc exists" lede, write one real section, and **carry over at least one visual** from an example — diagram, chart, panel, or table — so the page isn't a wall of prose. Run `bash scripts/check-doc.sh <target>`. Create `index.html` only if ≥2 HTML docs exist, linking only docs that exist.
 
 ### 5. Incremental migration (over time, not in one PR)
 
