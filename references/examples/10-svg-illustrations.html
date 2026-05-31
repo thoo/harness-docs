@@ -183,9 +183,54 @@
     height: 1px;
     background: var(--gray-500);
   }
+
+/* gx-: gallery table-of-contents + scroll-spy (prefixed to avoid collisions) */
+.gx-layout { display: grid; grid-template-columns: 1fr; }
+.gx-layout.gx-solo { display: block; }
+.gx-main :is(h2, h3) { scroll-margin-top: 1.5rem; }
+.gx-toc:has(.gx-toc-list:empty) { display: none; }
+.gx-toc {
+  margin: 0 0 12px; background: var(--paper, #fff);
+  border: 1.5px solid var(--g300, #d1cfc5); border-radius: 12px;
+  padding: 14px 18px; box-shadow: var(--shadow, 0 1px 2px rgba(20,20,19,.05));
+  font-family: var(--sans, system-ui, sans-serif);
+}
+.gx-toc-title {
+  font-family: var(--mono, ui-monospace, monospace); text-transform: uppercase;
+  letter-spacing: .1em; font-size: 11px; color: var(--g500, #87867f); margin: 0;
+}
+.gx-toc[open] .gx-toc-title { margin: 0 0 8px; }
+summary.gx-toc-title { cursor: pointer; list-style: none; }
+summary.gx-toc-title::-webkit-details-marker { display: none; }
+summary.gx-toc-title::after { content: "\25BE"; float: right; color: var(--g500, #87867f); }
+details.gx-toc[open] summary.gx-toc-title::after { content: "\25B4"; }
+.gx-toc-list { list-style: none; margin: 0; padding: 0; border-left: 1.5px solid var(--g200, #e6e3da); }
+.gx-toc-list a {
+  display: block; margin-left: -1.5px; padding: 5px 0 5px 16px;
+  border-left: 2px solid transparent; background: none; text-decoration: none;
+  color: var(--g500, #87867f); font-size: 13.5px; line-height: 1.4;
+  transition: color .15s ease, border-color .15s ease;
+}
+.gx-toc-list a:hover { color: var(--slate, #141413); }
+.gx-toc-list a.gx-on { color: var(--clay, #c2603f); border-left-color: var(--clay, #c2603f); font-weight: 500; }
+.gx-toc-list .gx-sub a { padding-left: 30px; font-size: 12.5px; }
+@media (min-width: 1080px) {
+  .gx-layout:not(.gx-solo) { grid-template-columns: 244px minmax(0, 1fr); align-items: start; }
+  .gx-layout:not(.gx-solo) > .gx-toc {
+    position: sticky; top: 0; align-self: start; max-height: 100dvh;
+    overflow-y: auto; margin: 0; padding: 40px 8px 40px 28px;
+    background: none; border: none; border-radius: 0; box-shadow: none;
+  }
+  .gx-layout:not(.gx-solo) summary.gx-toc-title { pointer-events: none; }
+  .gx-layout:not(.gx-solo) summary.gx-toc-title::after { display: none; }
+}
+@media print { .gx-toc { display: none; } .gx-layout { display: block; } }
 </style>
 </head>
 <body>
+<div class="gx-layout">
+<details class="gx-toc" open><summary class="gx-toc-title">On this page</summary><ol class="gx-toc-list" aria-label="On this page"></ol></details>
+<div class="gx-main">
 <div class="sheet">
 
   <header>
@@ -487,6 +532,54 @@
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     });
   });
+</script>
+</div></div>
+<script>
+(function () {
+  var main = document.querySelector(".gx-main");
+  var list = document.querySelector(".gx-toc-list");
+  var box = document.querySelector("details.gx-toc");
+  var layout = document.querySelector(".gx-layout");
+  if (!main || !list) return;
+  var sectioned = main.querySelectorAll("h2").length > 0;
+  var heads = sectioned ? main.querySelectorAll("h2, h3") : [];
+  if (!heads.length) { if (box) box.remove(); if (layout) layout.classList.add("gx-solo"); return; }
+  var used = {}, links = {};
+  var slug = function (el) {
+    var s = (el.textContent || "").toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/\s+/g, "-").slice(0, 60) || "section";
+    var id = s, n = 2; while (used[id]) id = s + "-" + n++; used[id] = 1; return id;
+  };
+  heads.forEach(function (h) {
+    if (!h.id) h.id = slug(h);
+    var li = document.createElement("li");
+    if (h.tagName === "H3") li.className = "gx-sub";
+    var a = document.createElement("a");
+    a.href = "#" + h.id; a.textContent = h.textContent;
+    li.appendChild(a); list.appendChild(li); links[h.id] = a;
+  });
+  var active = null;
+  var setActive = function (id) {
+    if (id === active) return;
+    if (active && links[active]) { links[active].classList.remove("gx-on"); links[active].removeAttribute("aria-current"); }
+    active = id;
+    if (id && links[id]) { links[id].classList.add("gx-on"); links[id].setAttribute("aria-current", "true"); }
+  };
+  var ticking = false;
+  var update = function () {
+    ticking = false;
+    var line = window.scrollY + 120, id = heads[0].id;
+    for (var i = 0; i < heads.length; i++) {
+      if (heads[i].getBoundingClientRect().top + window.scrollY <= line) id = heads[i].id;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) id = heads[heads.length - 1].id;
+    setActive(id);
+  };
+  var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll);
+  update();
+  if (box) { var wide = matchMedia("(min-width: 1080px)"); var sync = function () { if (wide.matches) box.open = true; }; wide.addEventListener("change", sync); sync(); }
+})();
 </script>
 </body>
 </html>
