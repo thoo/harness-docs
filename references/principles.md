@@ -28,18 +28,18 @@ Two source articles. Read the relevant one before making a judgment call.
 
 These two documents are complementary, not redundant:
 
-| File              | Purpose                | Answers                        |
-| ----------------- | ---------------------- | ------------------------------ |
-| `AGENTS.md`       | Operating instructions | How do I work in this repo?    |
-| `ARCHITECTURE.md` | Structural map         | How is this repo put together? |
-| `docs/`           | Everything deeper      | Why, when, what else?          |
+| File                | Purpose                | Answers                        |
+| ------------------- | ---------------------- | ------------------------------ |
+| `AGENTS.md`         | Operating instructions | How do I work in this repo?    |
+| `ARCHITECTURE.html` | Structural map         | How is this repo put together? |
+| `docs/`             | Everything deeper      | Why, when, what else?          |
 
-AGENTS.md says _how to work_. ARCHITECTURE.md says _how it's built_. Everything else lives under `docs/`.
+AGENTS.md says _how to work_. ARCHITECTURE.html says _how it's built_. Everything else lives under `docs/`. (`AGENTS.md` is markdown; `ARCHITECTURE.html` and `docs/**` are standalone HTML — see `html-style.md`.)
 
 ## Anti-Patterns
 
 - **The 1000-line AGENTS.md.** Crowds out the task. Split into `docs/`.
-- **ARCHITECTURE.md as tutorial.** Readers are engineers, not beginners. Keep it terse and reference-shaped.
+- **ARCHITECTURE.html as tutorial.** Readers are engineers, not beginners. Keep it terse and reference-shaped.
 - **Continuous sync.** Don't try to keep docs mirror-synced with code. Reflect periodically.
 - **Link-heavy codemap.** Broken links after the first rename. Use names; trust grep.
 - **Positive-only invariants.** "X uses Y" is obvious from the code. "X never uses Y" is the non-trivial constraint worth writing down.

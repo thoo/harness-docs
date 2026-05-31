@@ -1,6 +1,8 @@
 # Examples
 
-Filled-in examples from a fictional booking platform. Copy the _shape_, not the content.
+Filled-in **markdown** shapes to adapt when authoring `AGENTS.md` files. Copy the _shape_, not the content.
+
+For every HTML doc (`index.html`, `ARCHITECTURE.html`, `docs/**`), don't hand-roll markup — adapt the gallery in `examples/`. Start from `04-code-understanding.html` for `ARCHITECTURE.html` and borrow the module/data-flow diagram from `13-flowchart-diagram.html`; for the rest, follow the mapping in `SKILL.md` → "Authoring the HTML" and always carry over a visual.
 
 ## Example: `AGENTS.md` (root)
 
@@ -22,17 +24,17 @@ pnpm lint
 
 ## Where Things Live
 
-| Looking for...            | Go to...                      |
-| ------------------------- | ----------------------------- |
-| Architecture overview     | `ARCHITECTURE.md`             |
-| Design decisions          | `docs/design-docs/`           |
-| Active exec plans         | `docs/exec-plans/active/`     |
-| Product specs             | `docs/product-specs/`         |
-| Frontend conventions      | `docs/FRONTEND.md`            |
-| Security rules            | `docs/SECURITY.md`            |
-| Reliability / SLOs        | `docs/RELIABILITY.md`         |
-| Third-party docs for LLMs | `docs/references/`            |
-| DB schema (auto-gen)      | `docs/generated/db-schema.md` |
+| Looking for...            | Go to...                        |
+| ------------------------- | ------------------------------- |
+| Architecture overview     | `ARCHITECTURE.html`             |
+| Design decisions          | `docs/design-docs/`             |
+| Active exec plans         | `docs/exec-plans/active/`       |
+| Product specs             | `docs/product-specs/`           |
+| Frontend conventions      | `docs/FRONTEND.html`            |
+| Security rules            | `docs/SECURITY.html`            |
+| Reliability / SLOs        | `docs/RELIABILITY.html`         |
+| Third-party docs for LLMs | `docs/references/`              |
+| DB schema (auto-gen)      | `docs/generated/db-schema.html` |
 
 ## Primary Subsystems
 
@@ -64,65 +66,6 @@ pnpm lint
 | Infra | @dan    |
 ````
 
-## Example: `ARCHITECTURE.md`
-
-```markdown
-# ARCHITECTURE.md
-
-Codemap for Acme. Updated twice a year. Name files/modules — don't link.
-
-## Overview
-
-Acme is a booking platform for independent music venues. Venue managers post events; fans browse and reserve seats. Hosted on Vercel (frontend) + Fly.io (api + db).
-
-## Codemap
-
-### `apps/web/`
-
-Next.js frontend. Entry point: `apps/web/app/page.tsx`. Owns user-facing rendering and client-side interaction. Does not touch the DB directly; all state comes from the API.
-
-### `apps/api/`
-
-Fastify server exposing `/v1/*`. Entry point: `apps/api/src/server.ts`. Owns all DB writes. Auth middleware in `apps/api/src/mw/auth.ts`.
-
-### `packages/db/`
-
-Prisma schema + migrations. Schema in `packages/db/schema.prisma`. Migrations auto-applied in CI via `packages/db/scripts/migrate.ts`.
-
-### `packages/booking/`
-
-Domain logic: seat allocation, overbooking rules, hold windows. Pure functions only; no I/O. Entry point: `packages/booking/src/index.ts`.
-
-### `infra/`
-
-Terraform + GH Actions. Environments: `dev`, `prod`. One stack per environment; no cross-env state.
-
-## Architectural Invariants
-
-- `apps/web/` never imports from `packages/db/` directly. Always via `apps/api/`.
-- `packages/booking/` never does I/O. All I/O happens at the `apps/api/` layer.
-- Auth is enforced in `withAuth` middleware. Handlers that skip it must appear in an explicit `publicRoutes` array.
-- Nothing reads `process.env` outside `apps/*/src/config.ts`.
-
-## Boundaries
-
-- **web ↔ api** — REST over HTTPS, versioned at `/v1`. Contract: JSON; all 4xx errors have a machine-readable `code` field.
-- **api ↔ db** — Prisma client only. Raw SQL forbidden outside `packages/db/migrations/`.
-- **api ↔ payment-provider** — Stripe SDK in `apps/api/src/payments/`. No other module calls Stripe.
-
-## Cross-Cutting Concerns
-
-- **Logging:** Pino, structured JSON. Every request gets a `traceId`.
-- **Config:** env vars read in `apps/*/src/config.ts` and passed explicitly. No global state.
-- **Feature flags:** `packages/flags/` wrapping Unleash.
-- **Telemetry:** OpenTelemetry, OTLP export to Honeycomb.
-- **Error handling:** API returns `{code, message}`; web maps `code` to i18n string. No raw errors cross the boundary.
-
----
-
-_Updated: 2026-03-01. Next review: 2026-09._
-```
-
 ## Example: Nested `apps/web/AGENTS.md`
 
 ```markdown
@@ -151,15 +94,15 @@ Overrides for `apps/web/` only.
 
 ## Never Do
 
-- Call `packages/db` directly. The API owns the DB (see root `ARCHITECTURE.md`).
+- Call `packages/db` directly. The API owns the DB (see root `ARCHITECTURE.html`).
 - Put secrets in client code. Server-only secrets live in route handlers.
 
-_Refer to the root `AGENTS.md` and `ARCHITECTURE.md` for project-wide conventions._
+_Refer to the root `AGENTS.md` and `ARCHITECTURE.html` for project-wide conventions._
 ```
 
 ## Notes on the Examples
 
-- `AGENTS.md` stays tight: commands, pointers, constraints. No deep prose.
-- `ARCHITECTURE.md` names things (`packages/booking/src/index.ts`) and lets the reader grep. No links.
+- `AGENTS.md` stays tight: commands, pointers, constraints. No deep prose. It stays **markdown** (agent-read source of truth); only its cross-link targets point at `.html`.
 - Invariants are written as "never" / "only via" — absences, not presences.
 - The nested `AGENTS.md` doesn't repeat project-wide rules. It adds local ones.
+- The matching `ARCHITECTURE.html` names things (`packages/booking/src/index.ts`) and lets the reader grep — no links. Author it by adapting `examples/04-code-understanding.html` + `examples/13-flowchart-diagram.html`, not by writing markup from scratch.

@@ -14,42 +14,31 @@ Use this flow when scaffolding docs into a fresh or near-empty repo.
 
 Ask if ambiguous:
 
-> "I'll scaffold `AGENTS.md`, `ARCHITECTURE.md`, and `docs/` into `<path>`. Existing files will be preserved. OK?"
+> "I'll scaffold `AGENTS.md` (markdown), `ARCHITECTURE.html`, and an HTML `docs/` tree into `<path>`. Existing files will be preserved. OK?"
 
-### 2. Copy the template tree
+### 2. Core first, then earn the rest
 
-One-shot:
+There is no template tree to copy, and you do **not** pour the whole `docs/` tree. Author the two Core files every repo gets — `AGENTS.md` (step 3) and `ARCHITECTURE.html` (step 4) — then create `index.html` and any `docs/**` only when they're earned (step 5). Never overwrite an existing file — check first. See `SKILL.md` → "What gets created" for the Core-vs-earned split.
 
-```bash
-bash scripts/scaffold.sh <repo-root>
-```
+### 3. Author `AGENTS.md`
 
-Or manual:
-
-```bash
-cp templates/AGENTS.md <repo-root>/AGENTS.md
-cp templates/ARCHITECTURE.md <repo-root>/ARCHITECTURE.md
-cp -R templates/docs <repo-root>/docs
-```
-
-The script never overwrites existing files.
-
-### 3. Fill `AGENTS.md`
-
-Replace `<<PLACEHOLDER>>` markers:
+Adapting the `examples.md` shape, fill in:
 
 - One-sentence project purpose.
-- Install / build / test / lint commands. Leave a placeholder if unknown — don't invent.
-- `Where things live` table: delete rows that don't apply.
+- Install / build / test / lint commands. Leave a `<<PLACEHOLDER>>` if unknown — don't invent.
+- `Where things live` table: keep only the rows that apply.
 - `Primary subsystems`: list what you know will exist (even if stubbed).
 - `Never do`: ask the user for 1–3 hard constraints. "Don't skip auth", "don't read `process.env` outside `config.ts`", etc.
 - `Owners`: at least one name per area, even if it's TBD.
 
 **Hard rule:** ≤ ~100 lines. Cut rather than cram. If a section is begging to be bigger, it belongs in `docs/`.
 
-### 4. Fill `ARCHITECTURE.md`
+### 4. Author `ARCHITECTURE.html`
 
-At this stage it's mostly a skeleton — but the skeleton is the point.
+Adapt `examples/04-code-understanding.html`, and **borrow its visual codemap** —
+pull the module/data-flow diagram from `examples/13-flowchart-diagram.html` so the
+architecture is shown, not just described. Leave `<span class="ph">&lt;&lt;...&gt;&gt;</span>`
+placeholders for anything you can't fill yet; keep the warm aesthetic from `html-style.md`.
 
 - **Overview:** one paragraph bird's-eye.
 - **Codemap:** list every top-level directory you expect to exist, one paragraph each. OK if some don't exist yet — the doc documents the plan.
@@ -57,16 +46,20 @@ At this stage it's mostly a skeleton — but the skeleton is the point.
 - **Boundaries:** name any clear seams (frontend↔api, api↔db, service↔service).
 - **Cross-cutting concerns:** logging, config, flags, telemetry, errors.
 
-### 5. Stub every `docs/*.md`
+### 5. Decide, then author only the earned `docs/*.html`
 
-For each top-level `docs/*.md` file, replace the placeholders with a one-sentence "why this doc exists" + one placeholder section. Agents skip empty files — a stub makes the structure discoverable.
+Walk `SKILL.md` → "What gets created" against what you actually know (ask the user: security surface? deployed service? roadmap? product principles?). Create a doc **only** when you can fill it with ≥1 real, repo-specific section right now. Green-field repos usually warrant few or none — that's expected; don't pre-create stubs.
 
-For sub-folder index files (`design-docs/index.md`, `product-specs/index.md`, `exec-plans/README.md`), leave the template as-is; they describe the convention, not any specific content.
+For each doc you do create, adapt the closest gallery example (mapping in `SKILL.md` → "Authoring the HTML"), open with a "why this doc exists" lede, and write at least one real section. **Carry over at least one visual from the example** — a diagram, chart, panel, or table — so the page reads like the gallery, not a wall of text.
+
+Only when a folder actually has entries do its index files exist (`design-docs/index.html`, `product-specs/index.html`, `exec-plans/README.html`) — a short catalogue page, adapted from `examples/index.html`.
+
+Create the root `index.html` only once **≥2** human-facing HTML docs exist; link only docs that exist, and keep `AGENTS.md`'s "Where Things Live" table to docs that exist. If `ARCHITECTURE.html` is the lone HTML doc, skip `index.html` and link it from `AGENTS.md`.
 
 ### 6. Commit
 
 ```
-chore: scaffold AGENTS.md, ARCHITECTURE.md, docs/ tree
+chore: scaffold AGENTS.md + ARCHITECTURE.html + docs/ HTML tree
 ```
 
 ### 7. Add CI enforcement (recommended)
@@ -82,8 +75,8 @@ A simple starter check:
 ```bash
 # Line limit
 [ "$(wc -l < AGENTS.md)" -le 150 ] || { echo "AGENTS.md exceeds 150 lines"; exit 1; }
-# Path resolution
-grep -oE '`[^`]+\.md`' AGENTS.md | tr -d '`' | while read p; do
+# Path resolution (AGENTS.md points at .md and .html targets)
+grep -oE '`[^`]+\.(md|html)`' AGENTS.md | tr -d '`' | while read p; do
   [ -e "$p" ] || { echo "Missing: $p"; exit 1; }
 done
 ```
@@ -91,5 +84,6 @@ done
 ## Common Mistakes
 
 - **Trying to fill every `<<PLACEHOLDER>>` in one pass.** Placeholders that say "TBD" are fine — they signal unresolved questions to future readers.
-- **Writing more than you know.** If the frontend stack isn't chosen yet, delete `FRONTEND.md` or leave it as a stub that says "TBD, will be filled when stack is chosen."
-- **Deleting the `<<PLACEHOLDER>>` marker format.** They're useful — later linters can catch un-filled templates.
+- **Creating a doc you can't fill.** If there's no real content for `SECURITY.html`, `FRONTEND.html`, etc. yet, **don't create it** — its absence is correct until content exists. Don't leave "TBD, will fill later" stub files.
+- **Deleting the `<<PLACEHOLDER>>` marker format.** They're useful — later linters can catch un-filled stubs.
+- **Authoring HTML from scratch.** Always start from the closest `examples/` file and adapt it; a page with no diagram, chart, or panel is a sign you skipped this step.

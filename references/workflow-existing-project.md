@@ -62,11 +62,11 @@ Capture for each tool-specific file:
 
 Before editing or deleting any tool-specific file, present a plan to the user and wait for explicit approval. The plan should be a short list:
 
-- What moves: each portable section → its destination (`AGENTS.md`, `docs/DESIGN.md`, `docs/design-docs/...`, etc.).
+- What moves: each portable section → its destination (`AGENTS.md`, `docs/DESIGN.html`, `docs/design-docs/...`, etc.).
 - What stays: each tool-specific section, with a one-line reason.
 - What the tool-specific file looks like after: either a pointer stub (see below) or a thinned file containing only the "stays" sections.
 
-The scaffolder does not write these stubs. You — the agent applying this skill — edit the tool-specific file directly once the user approves, applying the shape shown below.
+This skill does not write these stubs. You — the agent applying this skill — edit the tool-specific file directly once the user approves, applying the shape shown below.
 
 **Pointer stub pattern (agent-written, post-approval).** After migration, leave a minimal `CLAUDE.md` (or equivalent) that defers to `AGENTS.md`. For Claude Code, the correct shape is an `@AGENTS.md` import — a real import that Claude Code expands into context at session start, _not_ a prose "see AGENTS.md" line:
 
@@ -94,11 +94,11 @@ Suggest this pattern to the user as part of the migration plan. If absolutely no
 
 **Never migrate silently.** If the user declines, fall back to the older cross-link-only stance: AGENTS.md points at CLAUDE.md via the "Tool-Specific Agent Docs" section and content is not moved.
 
-### 2. Write `ARCHITECTURE.md` first
+### 2. Write `ARCHITECTURE.html` first
 
-This gives you a codemap to hang everything else on. Do it in one sitting.
+This gives you a codemap to hang everything else on. Do it in one sitting. Adapt `examples/04-code-understanding.html`, and **borrow the module/data-flow diagram from `examples/13-flowchart-diagram.html`** so the architecture is shown, not just described. Use the markup/aesthetic in `html-style.md`.
 
-For each top-level directory, write one paragraph: what it is + entry point. If you can't explain a directory in a paragraph, that's a signal it needs deeper docs later (→ `docs/design-docs/`), not that `ARCHITECTURE.md` should grow.
+For each top-level directory, write one paragraph: what it is + entry point. If you can't explain a directory in a paragraph, that's a signal it needs deeper docs later (→ `docs/design-docs/`), not that `ARCHITECTURE.html` should grow.
 
 **Finding invariants:**
 
@@ -121,7 +121,7 @@ Look for serialization (JSON, protobuf), type boundaries (TS↔Python), process 
 
 Point it at:
 
-- `ARCHITECTURE.md`
+- `ARCHITECTURE.html`
 - Any existing `README.md`, `CONTRIBUTING.md`, `docs/*` (use their existing paths).
 - Tool-specific agent docs found in the audit (`CLAUDE.md`, `.cursorrules`, etc.) via the Tool-Specific Agent Docs section.
 - New `docs/` stubs you're creating.
@@ -130,27 +130,29 @@ Don't migrate content into `docs/` yet — just point. This keeps the first PR s
 
 **Rule of thumb for CLAUDE.md / equivalents (post-migration):** AGENTS.md owns portable content. Tool-specific files contain only what's tool-specific (slash commands, hooks, IDE flags) and begin with a pointer to AGENTS.md. If the user declined migration in step 1a, AGENTS.md instead cross-links to the full tool-specific file and does not duplicate its contents.
 
-### 4. Scaffold `docs/`
+### 4. Create earned `docs/` — only where the audit found content
 
-Run the scaffolder (or copy manually). It won't touch existing files. Stub the new files with "why this doc exists" + one placeholder section.
+Don't pour the tree. Map what step 1 surfaced onto `SKILL.md` → "What gets created": existing security notes → `docs/SECURITY.html`, runbooks/SLOs → `docs/RELIABILITY.html`, an ADR folder → `docs/design-docs/`, a roadmap → `docs/PLANS.html`, and so on. Create a doc only when you have ≥1 real section for it; skip the rest (their absence is correct until content exists). Never overwrite existing files.
+
+Author each doc you do create by adapting the closest gallery example (mapping in `SKILL.md` → "Authoring the HTML"): open with a "why this doc exists" lede, write one real section, and **carry over at least one visual** from the example — diagram, chart, panel, or table — so the page isn't a wall of prose. Tokens/base CSS from `html-style.md`. Create `index.html` only if ≥2 HTML docs exist, linking only docs that exist.
 
 ### 5. Incremental migration (over time, not in one PR)
 
 As relevant work touches each area:
 
-- `CONTRIBUTING.md` conventions → split across `docs/DESIGN.md` + `docs/QUALITY_SCORE.md`.
-- Security notes → `docs/SECURITY.md`.
-- Runbooks / SLOs → `docs/RELIABILITY.md`.
-- Architecture diagrams → link from `ARCHITECTURE.md` (by filename), keep in `docs/design-docs/`.
+- `CONTRIBUTING.md` conventions → split across `docs/DESIGN.html` + `docs/QUALITY_SCORE.html`.
+- Security notes → `docs/SECURITY.html`.
+- Runbooks / SLOs → `docs/RELIABILITY.html`.
+- Architecture diagrams → link from `ARCHITECTURE.html` (by filename), keep in `docs/design-docs/`.
 - Feature docs → `docs/product-specs/`.
 
-Leave `README.md` as the human-facing intro. Add a single line near the top: "For contributors and agents: see `AGENTS.md` and `ARCHITECTURE.md`."
+Leave `README.md` as the human-facing intro. Add a single line near the top: "For contributors and agents: see `AGENTS.md` and `ARCHITECTURE.html`."
 
 Update `AGENTS.md` pointers as content moves.
 
 ### 6. Add nested `AGENTS.md`
 
-For every subsystem with its own toolchain, drop a `<subsystem>/AGENTS.md` based on `templates/AGENTS.subdir.md`. Triggers:
+For every subsystem with its own toolchain, drop a `<subsystem>/AGENTS.md` by adapting the nested `AGENTS.md` shape in `examples.md`. Triggers:
 
 - Separate `package.json` / `pyproject.toml` / `Cargo.toml`.
 - Different language.
@@ -168,6 +170,6 @@ Same checks as the new-project workflow — line limit, link-check, regen-check 
 - **Inventing architecture the code doesn't have.** Describe what exists, not what you wish existed. Save aspirations for a design doc.
 - **Growing AGENTS.md** to include every convention you find. It's a map; push conventions into `docs/`.
 - **Deleting existing docs.** Migrate by cross-reference first, then archive later.
-- **Writing ARCHITECTURE.md as a tutorial.** It's a reference. Readers are engineers, not beginners.
+- **Writing ARCHITECTURE.html as a tutorial.** It's a reference. Readers are engineers, not beginners.
 - **Big-bang migration PR.** Scaffold + pointer-only AGENTS.md in one PR; migrate content over subsequent PRs.
 - **Missing the "never" rules.** Greps that turn up zero matches are gold — write them down as invariants.
