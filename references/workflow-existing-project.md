@@ -62,7 +62,7 @@ Capture for each tool-specific file:
 
 Before editing or deleting any tool-specific file, present a plan to the user and wait for explicit approval. The plan should be a short list:
 
-- What moves: each portable section → its destination (`AGENTS.md`, `docs/DESIGN.md`, `docs/design-docs/...`, etc.).
+- What moves: each portable section → its destination (`AGENTS.md`, `docs/DESIGN.html`, `docs/design-docs/...`, etc.).
 - What stays: each tool-specific section, with a one-line reason.
 - What the tool-specific file looks like after: either a pointer stub (see below) or a thinned file containing only the "stays" sections.
 
@@ -94,11 +94,11 @@ Suggest this pattern to the user as part of the migration plan. If absolutely no
 
 **Never migrate silently.** If the user declines, fall back to the older cross-link-only stance: AGENTS.md points at CLAUDE.md via the "Tool-Specific Agent Docs" section and content is not moved.
 
-### 2. Write `ARCHITECTURE.md` first
+### 2. Write `ARCHITECTURE.html` first
 
-This gives you a codemap to hang everything else on. Do it in one sitting.
+This gives you a codemap to hang everything else on. Do it in one sitting. Use the markup/aesthetic in `html-style.md`.
 
-For each top-level directory, write one paragraph: what it is + entry point. If you can't explain a directory in a paragraph, that's a signal it needs deeper docs later (→ `docs/design-docs/`), not that `ARCHITECTURE.md` should grow.
+For each top-level directory, write one paragraph: what it is + entry point. If you can't explain a directory in a paragraph, that's a signal it needs deeper docs later (→ `docs/design-docs/`), not that `ARCHITECTURE.html` should grow.
 
 **Finding invariants:**
 
@@ -121,7 +121,7 @@ Look for serialization (JSON, protobuf), type boundaries (TS↔Python), process 
 
 Point it at:
 
-- `ARCHITECTURE.md`
+- `ARCHITECTURE.html`
 - Any existing `README.md`, `CONTRIBUTING.md`, `docs/*` (use their existing paths).
 - Tool-specific agent docs found in the audit (`CLAUDE.md`, `.cursorrules`, etc.) via the Tool-Specific Agent Docs section.
 - New `docs/` stubs you're creating.
@@ -132,19 +132,19 @@ Don't migrate content into `docs/` yet — just point. This keeps the first PR s
 
 ### 4. Scaffold `docs/`
 
-Run the scaffolder (or copy manually). It won't touch existing files. Stub the new files with "why this doc exists" + one placeholder section.
+Run the scaffolder (or copy manually). It won't touch existing files. The new `docs/**` files are standalone HTML — fill each with "why this doc exists" + one real section, keeping the aesthetic from `html-style.md`.
 
 ### 5. Incremental migration (over time, not in one PR)
 
 As relevant work touches each area:
 
-- `CONTRIBUTING.md` conventions → split across `docs/DESIGN.md` + `docs/QUALITY_SCORE.md`.
-- Security notes → `docs/SECURITY.md`.
-- Runbooks / SLOs → `docs/RELIABILITY.md`.
-- Architecture diagrams → link from `ARCHITECTURE.md` (by filename), keep in `docs/design-docs/`.
+- `CONTRIBUTING.md` conventions → split across `docs/DESIGN.html` + `docs/QUALITY_SCORE.html`.
+- Security notes → `docs/SECURITY.html`.
+- Runbooks / SLOs → `docs/RELIABILITY.html`.
+- Architecture diagrams → link from `ARCHITECTURE.html` (by filename), keep in `docs/design-docs/`.
 - Feature docs → `docs/product-specs/`.
 
-Leave `README.md` as the human-facing intro. Add a single line near the top: "For contributors and agents: see `AGENTS.md` and `ARCHITECTURE.md`."
+Leave `README.md` as the human-facing intro. Add a single line near the top: "For contributors and agents: see `AGENTS.md` and `ARCHITECTURE.html`."
 
 Update `AGENTS.md` pointers as content moves.
 
@@ -168,6 +168,6 @@ Same checks as the new-project workflow — line limit, link-check, regen-check 
 - **Inventing architecture the code doesn't have.** Describe what exists, not what you wish existed. Save aspirations for a design doc.
 - **Growing AGENTS.md** to include every convention you find. It's a map; push conventions into `docs/`.
 - **Deleting existing docs.** Migrate by cross-reference first, then archive later.
-- **Writing ARCHITECTURE.md as a tutorial.** It's a reference. Readers are engineers, not beginners.
+- **Writing ARCHITECTURE.html as a tutorial.** It's a reference. Readers are engineers, not beginners.
 - **Big-bang migration PR.** Scaffold + pointer-only AGENTS.md in one PR; migrate content over subsequent PRs.
 - **Missing the "never" rules.** Greps that turn up zero matches are gold — write them down as invariants.

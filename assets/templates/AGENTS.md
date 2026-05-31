@@ -21,17 +21,17 @@ This file is a **map**, not a manual. It points you to deeper sources of truth. 
 
 | Looking for...                  | Go to...                            |
 | ------------------------------- | ----------------------------------- |
-| Architecture overview           | `ARCHITECTURE.md`                   |
-| Design approach                 | `docs/DESIGN.md`                    |
+| Architecture overview           | `ARCHITECTURE.html`                 |
+| Design approach                 | `docs/DESIGN.html`                  |
 | Design decisions (catalogued)   | `docs/design-docs/`                 |
 | Active execution plans          | `docs/exec-plans/active/`           |
 | Product specs                   | `docs/product-specs/`               |
-| Frontend conventions (if any)   | `docs/FRONTEND.md`                  |
-| Security rules                  | `docs/SECURITY.md`                  |
-| Reliability / SLOs              | `docs/RELIABILITY.md`               |
-| Product principles              | `docs/PRODUCT_SENSE.md`             |
-| How quality is judged           | `docs/QUALITY_SCORE.md`             |
-| Roadmap overview                | `docs/PLANS.md`                     |
+| Frontend conventions (if any)   | `docs/FRONTEND.html`                |
+| Security rules                  | `docs/SECURITY.html`                |
+| Reliability / SLOs              | `docs/RELIABILITY.html`             |
+| Product principles              | `docs/PRODUCT_SENSE.html`           |
+| How quality is judged           | `docs/QUALITY_SCORE.html`           |
+| Roadmap overview                | `docs/PLANS.html`                   |
 | Third-party docs for LLMs       | `docs/references/`                  |
 | Generated docs (DB schema etc.) | `docs/generated/`                   |
 

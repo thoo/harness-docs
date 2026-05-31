@@ -22,17 +22,17 @@ pnpm lint
 
 ## Where Things Live
 
-| Looking for...            | Go to...                      |
-| ------------------------- | ----------------------------- |
-| Architecture overview     | `ARCHITECTURE.md`             |
-| Design decisions          | `docs/design-docs/`           |
-| Active exec plans         | `docs/exec-plans/active/`     |
-| Product specs             | `docs/product-specs/`         |
-| Frontend conventions      | `docs/FRONTEND.md`            |
-| Security rules            | `docs/SECURITY.md`            |
-| Reliability / SLOs        | `docs/RELIABILITY.md`         |
-| Third-party docs for LLMs | `docs/references/`            |
-| DB schema (auto-gen)      | `docs/generated/db-schema.md` |
+| Looking for...            | Go to...                        |
+| ------------------------- | ------------------------------- |
+| Architecture overview     | `ARCHITECTURE.html`             |
+| Design decisions          | `docs/design-docs/`             |
+| Active exec plans         | `docs/exec-plans/active/`       |
+| Product specs             | `docs/product-specs/`           |
+| Frontend conventions      | `docs/FRONTEND.html`            |
+| Security rules            | `docs/SECURITY.html`            |
+| Reliability / SLOs        | `docs/RELIABILITY.html`         |
+| Third-party docs for LLMs | `docs/references/`              |
+| DB schema (auto-gen)      | `docs/generated/db-schema.html` |
 
 ## Primary Subsystems
 
@@ -64,63 +64,121 @@ pnpm lint
 | Infra | @dan    |
 ````
 
-## Example: `ARCHITECTURE.md`
+## Example: `ARCHITECTURE.html`
 
-```markdown
-# ARCHITECTURE.md
+The scaffolded `ARCHITECTURE.html` is a standalone single-file HTML doc. The
+`<head>`/`<style>` block (the warm tokens + canonical base CSS) is identical
+across every scaffolded file — it's elided here for brevity; copy it verbatim
+from `html-style.md` or any template under `assets/templates/`. What matters is
+the `<body>` content shape:
 
-Codemap for Acme. Updated twice a year. Name files/modules — don't link.
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ARCHITECTURE</title>
+    <style>
+      /* warm tokens + base CSS — see references/html-style.md */
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Codemap</p>
+      <h1>ARCHITECTURE</h1>
+      <p class="lede">
+        Codemap for <em>Acme</em>. Updated twice a year. Name files/modules — don't link.
+      </p>
 
-## Overview
+      <h2>Overview</h2>
+      <p>
+        Acme is a booking platform for independent music venues. Venue managers post events; fans
+        browse and reserve seats. Hosted on Vercel (frontend) + Fly.io (api + db).
+      </p>
 
-Acme is a booking platform for independent music venues. Venue managers post events; fans browse and reserve seats. Hosted on Vercel (frontend) + Fly.io (api + db).
+      <h2>Codemap</h2>
+      <h3><code>apps/web/</code></h3>
+      <p>
+        Next.js frontend. Entry point: <code>apps/web/app/page.tsx</code>. Owns user-facing
+        rendering and client-side interaction. Does not touch the DB directly; all state comes from
+        the API.
+      </p>
+      <h3><code>apps/api/</code></h3>
+      <p>
+        Fastify server exposing <code>/v1/*</code>. Entry point:
+        <code>apps/api/src/server.ts</code>. Owns all DB writes. Auth middleware in
+        <code>apps/api/src/mw/auth.ts</code>.
+      </p>
+      <h3><code>packages/db/</code></h3>
+      <p>Prisma schema + migrations. Schema in <code>packages/db/schema.prisma</code>.</p>
+      <h3><code>packages/booking/</code></h3>
+      <p>
+        Domain logic: seat allocation, overbooking rules, hold windows. Pure functions only; no I/O.
+        Entry point: <code>packages/booking/src/index.ts</code>.
+      </p>
+      <h3><code>infra/</code></h3>
+      <p>
+        Terraform + GH Actions. Environments: <code>dev</code>, <code>prod</code>. One stack per
+        environment; no cross-env state.
+      </p>
 
-## Codemap
+      <h2>Architectural Invariants</h2>
+      <ul>
+        <li>
+          <code>apps/web/</code> never imports from <code>packages/db/</code> directly. Always via
+          <code>apps/api/</code>.
+        </li>
+        <li>
+          <code>packages/booking/</code> never does I/O. All I/O happens at the
+          <code>apps/api/</code> layer.
+        </li>
+        <li>
+          Auth is enforced in <code>withAuth</code> middleware. Handlers that skip it must appear in
+          an explicit <code>publicRoutes</code> array.
+        </li>
+        <li>Nothing reads <code>process.env</code> outside <code>apps/*/src/config.ts</code>.</li>
+      </ul>
 
-### `apps/web/`
+      <h2>Boundaries</h2>
+      <ul>
+        <li>
+          <strong>web ↔ api</strong> — REST over HTTPS, versioned at <code>/v1</code>. Contract:
+          JSON; all 4xx errors have a machine-readable <code>code</code> field.
+        </li>
+        <li>
+          <strong>api ↔ db</strong> — Prisma client only. Raw SQL forbidden outside
+          <code>packages/db/migrations/</code>.
+        </li>
+        <li>
+          <strong>api ↔ payment-provider</strong> — Stripe SDK in
+          <code>apps/api/src/payments/</code>. No other module calls Stripe.
+        </li>
+      </ul>
 
-Next.js frontend. Entry point: `apps/web/app/page.tsx`. Owns user-facing rendering and client-side interaction. Does not touch the DB directly; all state comes from the API.
+      <h2>Cross-Cutting Concerns</h2>
+      <ul>
+        <li>
+          <strong>Logging:</strong> Pino, structured JSON. Every request gets a
+          <code>traceId</code>.
+        </li>
+        <li>
+          <strong>Config:</strong> env vars read in <code>apps/*/src/config.ts</code> and passed
+          explicitly. No global state.
+        </li>
+        <li><strong>Feature flags:</strong> <code>packages/flags/</code> wrapping Unleash.</li>
+        <li><strong>Telemetry:</strong> OpenTelemetry, OTLP export to Honeycomb.</li>
+        <li>
+          <strong>Error handling:</strong> API returns <code>{code, message}</code>; web maps
+          <code>code</code> to i18n string. No raw errors cross the boundary.
+        </li>
+      </ul>
 
-### `apps/api/`
-
-Fastify server exposing `/v1/*`. Entry point: `apps/api/src/server.ts`. Owns all DB writes. Auth middleware in `apps/api/src/mw/auth.ts`.
-
-### `packages/db/`
-
-Prisma schema + migrations. Schema in `packages/db/schema.prisma`. Migrations auto-applied in CI via `packages/db/scripts/migrate.ts`.
-
-### `packages/booking/`
-
-Domain logic: seat allocation, overbooking rules, hold windows. Pure functions only; no I/O. Entry point: `packages/booking/src/index.ts`.
-
-### `infra/`
-
-Terraform + GH Actions. Environments: `dev`, `prod`. One stack per environment; no cross-env state.
-
-## Architectural Invariants
-
-- `apps/web/` never imports from `packages/db/` directly. Always via `apps/api/`.
-- `packages/booking/` never does I/O. All I/O happens at the `apps/api/` layer.
-- Auth is enforced in `withAuth` middleware. Handlers that skip it must appear in an explicit `publicRoutes` array.
-- Nothing reads `process.env` outside `apps/*/src/config.ts`.
-
-## Boundaries
-
-- **web ↔ api** — REST over HTTPS, versioned at `/v1`. Contract: JSON; all 4xx errors have a machine-readable `code` field.
-- **api ↔ db** — Prisma client only. Raw SQL forbidden outside `packages/db/migrations/`.
-- **api ↔ payment-provider** — Stripe SDK in `apps/api/src/payments/`. No other module calls Stripe.
-
-## Cross-Cutting Concerns
-
-- **Logging:** Pino, structured JSON. Every request gets a `traceId`.
-- **Config:** env vars read in `apps/*/src/config.ts` and passed explicitly. No global state.
-- **Feature flags:** `packages/flags/` wrapping Unleash.
-- **Telemetry:** OpenTelemetry, OTLP export to Honeycomb.
-- **Error handling:** API returns `{code, message}`; web maps `code` to i18n string. No raw errors cross the boundary.
-
----
-
-_Updated: 2026-03-01. Next review: 2026-09._
+      <hr />
+      <footer>Updated 2026-03-01 · next review 2026-09</footer>
+    </main>
+  </body>
+</html>
 ```
 
 ## Example: Nested `apps/web/AGENTS.md`
@@ -151,15 +209,15 @@ Overrides for `apps/web/` only.
 
 ## Never Do
 
-- Call `packages/db` directly. The API owns the DB (see root `ARCHITECTURE.md`).
+- Call `packages/db` directly. The API owns the DB (see root `ARCHITECTURE.html`).
 - Put secrets in client code. Server-only secrets live in route handlers.
 
-_Refer to the root `AGENTS.md` and `ARCHITECTURE.md` for project-wide conventions._
+_Refer to the root `AGENTS.md` and `ARCHITECTURE.html` for project-wide conventions._
 ```
 
 ## Notes on the Examples
 
-- `AGENTS.md` stays tight: commands, pointers, constraints. No deep prose.
-- `ARCHITECTURE.md` names things (`packages/booking/src/index.ts`) and lets the reader grep. No links.
+- `AGENTS.md` stays tight: commands, pointers, constraints. No deep prose. It stays **markdown** (agent-read source of truth); only its cross-link targets point at `.html`.
+- `ARCHITECTURE.html` names things (`packages/booking/src/index.ts`) and lets the reader grep. No links. Rendered as standalone HTML — see `html-style.md`.
 - Invariants are written as "never" / "only via" — absences, not presences.
 - The nested `AGENTS.md` doesn't repeat project-wide rules. It adds local ones.

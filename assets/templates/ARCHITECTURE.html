@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ARCHITECTURE</title>
+<style>
+:root{
+  --ivory:#FAF9F5; --paper:#FFFFFF; --slate:#141413;
+  --clay:#D97757; --clay-d:#B85C3E; --oat:#E3DACC;
+  --olive:#788C5D; --rust:#B04A3F; --sky:#6A8CAF;
+  --g100:#F0EEE6; --g200:#E6E3DA; --g300:#D1CFC5; --g500:#87867F; --g700:#3D3D3A;
+  --tint-clay:#FBEEE7; --tint-rust:#FBEDEB;
+  --serif:ui-serif,Georgia,"Times New Roman",Times,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Monaco,Consolas,monospace;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --ivory:#1C1B17; --paper:#252319; --slate:#ECE9E0;
+    --clay:#E08A6B; --clay-d:#C96F4F; --oat:#3A372E;
+    --olive:#9CB07F; --rust:#D2766B; --sky:#8FAACB;
+    --g100:#2A2823; --g200:#34322B; --g300:#423F36; --g500:#9C9A90; --g700:#C9C6BC;
+    --tint-clay:#33261F; --tint-rust:#332420;
+  }
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;background:var(--ivory);color:var(--slate);font-family:var(--sans);
+  line-height:1.6;-webkit-font-smoothing:antialiased;}
+main{max-width:860px;margin:0 auto;padding:64px 28px 120px;}
+.eyebrow{font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em;
+  font-size:11px;color:var(--g500);margin:0 0 12px;}
+h1{font-family:var(--serif);font-weight:500;letter-spacing:-.018em;font-size:34px;
+  line-height:1.15;margin:0 0 14px;text-wrap:balance;}
+h2{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;font-size:21px;
+  margin:46px 0 12px;text-wrap:balance;}
+h3{font-family:var(--serif);font-weight:500;font-size:16px;margin:28px 0 6px;text-wrap:balance;}
+p,li{font-size:15px;color:var(--g700);text-wrap:pretty;}
+.lede{font-size:17px;color:var(--slate);max-width:680px;text-wrap:pretty;}
+a{color:var(--clay);text-decoration:none;border-bottom:1px solid var(--oat);}
+a:hover{color:var(--clay-d);border-color:var(--clay-d);}
+em{font-style:italic;color:var(--clay);}
+code{font-family:var(--mono);font-size:.88em;background:var(--g100);
+  border:1px solid var(--g200);border-radius:6px;padding:1px 5px;}
+.card{background:var(--paper);border:1.5px solid var(--g300);border-radius:14px;
+  padding:18px 22px;margin:18px 0;}
+table{border-collapse:collapse;width:100%;margin:18px 0;font-size:14px;}
+th,td{border:1.5px solid var(--g300);padding:8px 12px;text-align:left;
+  vertical-align:top;}
+th{background:var(--g100);font-family:var(--mono);text-transform:uppercase;
+  letter-spacing:.06em;font-size:11px;color:var(--g700);}
+pre{background:var(--g100);border:1.5px solid var(--g200);border-radius:8px;
+  padding:14px 16px;overflow:auto;font-size:13px;}
+pre code{background:none;border:none;padding:0;}
+.ph{font-family:var(--mono);font-size:.85em;color:var(--clay-d);
+  background:var(--tint-clay);border-radius:4px;padding:0 3px;}
+hr{border:none;border-top:1.5px solid var(--g300);margin:44px 0 0;}
+footer{margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--g500);
+  text-transform:uppercase;letter-spacing:.08em;}
+:focus-visible{outline:2px solid var(--slate);outline-offset:2px;}
+@media(max-width:640px){main{padding:40px 18px 80px;}h1{font-size:27px;}}
+@media print{
+  :root{--ivory:#fff;--paper:#fff;--slate:#000;--clay:#000;--clay-d:#000;
+    --oat:#ccc;--g100:#f4f4f4;--g200:#eee;--g300:#bbb;--g500:#555;--g700:#222;
+    --tint-clay:#f4f4f4;--tint-rust:#f4f4f4;color-scheme:light;}
+  body{background:#fff;color:#000;}main{padding:0 0 24px;max-width:none;}
+  a{border-bottom:none;}.card,pre{box-shadow:none;}
+}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Codemap</p>
+  <h1>ARCHITECTURE</h1>
+  <p class="lede">This document is a <strong>codemap</strong>. It answers two
+  questions for new contributors: <em>where is the thing that does X?</em> and
+  <em>what does the thing I'm looking at do?</em></p>
+  <p>It is not an exhaustive manual. It is updated a couple of times a year, not
+  continuously. Prefer naming files / modules / types by name over linking —
+  links rot, names are greppable.</p>
+
+  <h2>Overview</h2>
+  <p><span class="ph">&lt;&lt;PROJECT_NAME&gt;&gt;</span> is
+  <span class="ph">&lt;&lt;ONE_PARAGRAPH_BIRDS_EYE&gt;&gt;</span>.</p>
+  <p>Bird's-eye view: <span class="ph">&lt;&lt;WHAT_THE_SYSTEM_DOES&gt;&gt;</span>,
+  for <span class="ph">&lt;&lt;USERS&gt;&gt;</span>, deployed on
+  <span class="ph">&lt;&lt;DEPLOY_TARGET&gt;&gt;</span>.</p>
+
+  <h2>Codemap</h2>
+  <p>A map of a country, not an atlas of maps of its states. Module granularity;
+  no deeper.</p>
+
+  <h3><code>&lt;&lt;TOP_DIR_1&gt;&gt;/</code></h3>
+  <p><span class="ph">&lt;&lt;ONE_OR_TWO_SENTENCES_ON_WHAT_THIS_IS&gt;&gt;</span>.
+  Entry point: <code>&lt;&lt;FILE_OR_MODULE&gt;&gt;</code>. Owns
+  <span class="ph">&lt;&lt;RESPONSIBILITY&gt;&gt;</span>.</p>
+
+  <h3><code>&lt;&lt;TOP_DIR_2&gt;&gt;/</code></h3>
+  <p><span class="ph">&lt;&lt;ONE_OR_TWO_SENTENCES&gt;&gt;</span>. Entry point:
+  <code>&lt;&lt;FILE&gt;&gt;</code>.</p>
+
+  <h3><code>&lt;&lt;TOP_DIR_3&gt;&gt;/</code></h3>
+  <p><span class="ph">&lt;&lt;ONE_OR_TWO_SENTENCES&gt;&gt;</span>.</p>
+
+  <h3><code>&lt;&lt;TOP_DIR_4&gt;&gt;/</code></h3>
+  <p><span class="ph">&lt;&lt;ONE_OR_TWO_SENTENCES&gt;&gt;</span>.</p>
+
+  <h2>Architectural Invariants</h2>
+  <p>State invariants as <strong>absences</strong> where you can — it's more
+  useful to know what the system refuses to do than what it does.</p>
+  <ul>
+    <li><code>&lt;&lt;LAYER_A&gt;&gt;</code> never imports
+      <code>&lt;&lt;LAYER_B&gt;&gt;</code>.</li>
+    <li>All external I/O goes through <code>&lt;&lt;MODULE&gt;&gt;</code>; nothing
+      else calls the network.</li>
+    <li><code>&lt;&lt;COMPONENT&gt;&gt;</code> is single-threaded; do not spawn
+      inside it.</li>
+    <li>Nothing reads <code>process.env</code> / environment variables outside
+      <code>&lt;&lt;CONFIG_MODULE&gt;&gt;</code>.</li>
+    <li><span class="ph">&lt;&lt;OTHER_INVARIANT&gt;&gt;</span></li>
+  </ul>
+
+  <h2>Boundaries</h2>
+  <p>Places where distinct systems meet. Crossing these usually constrains what's
+  possible.</p>
+  <ul>
+    <li><strong><span class="ph">&lt;&lt;BOUNDARY_1&gt;&gt;</span></strong> —
+      separates <span class="ph">&lt;&lt;A&gt;&gt;</span> from
+      <span class="ph">&lt;&lt;B&gt;&gt;</span>. Contract:
+      <span class="ph">&lt;&lt;WHAT_IS_GUARANTEED&gt;&gt;</span>.</li>
+    <li><strong><span class="ph">&lt;&lt;BOUNDARY_2&gt;&gt;</span></strong> —
+      separates <span class="ph">&lt;&lt;A&gt;&gt;</span> from
+      <span class="ph">&lt;&lt;B&gt;&gt;</span>. Contract:
+      <span class="ph">&lt;&lt;WHAT_IS_GUARANTEED&gt;&gt;</span>.</li>
+    <li><strong><span class="ph">&lt;&lt;BOUNDARY_3&gt;&gt;</span></strong> —
+      separates <span class="ph">&lt;&lt;A&gt;&gt;</span> from
+      <span class="ph">&lt;&lt;B&gt;&gt;</span>. Contract:
+      <span class="ph">&lt;&lt;WHAT_IS_GUARANTEED&gt;&gt;</span>.</li>
+  </ul>
+
+  <h2>Cross-Cutting Concerns</h2>
+  <p>System-wide patterns and dependencies.</p>
+  <ul>
+    <li><strong>Logging:</strong> <span class="ph">&lt;&lt;HOW&gt;&gt;</span>.</li>
+    <li><strong>Config:</strong> <span class="ph">&lt;&lt;HOW&gt;&gt;</span>.</li>
+    <li><strong>Feature flags:</strong>
+      <span class="ph">&lt;&lt;HOW&gt;&gt;</span>.</li>
+    <li><strong>Telemetry:</strong>
+      <span class="ph">&lt;&lt;HOW&gt;&gt;</span>.</li>
+    <li><strong>Error handling:</strong>
+      <span class="ph">&lt;&lt;HOW&gt;&gt;</span>.</li>
+    <li><strong>Auth:</strong> <span class="ph">&lt;&lt;HOW&gt;&gt;</span>.</li>
+  </ul>
+
+  <hr>
+  <footer>Updated <span class="ph">&lt;&lt;YYYY-MM-DD&gt;&gt;</span> · revisit ~2×/yr · only describe things unlikely to change often</footer>
+</main>
+</body>
+</html>

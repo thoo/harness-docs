@@ -8,10 +8,15 @@
 # get a .gitkeep so git tracks them.
 #
 # Frontend detection:
-#   By default, FRONTEND.md is only scaffolded if the target looks like a
+#   By default, FRONTEND.html is only scaffolded if the target looks like a
 #   frontend project: package.json with React/Vue/Svelte/Next/Nuxt/Astro/
 #   Angular/SolidJS/Preact/Remix/SvelteKit in its deps, or a top-level
 #   index.html, or angular.json. Override with --with-frontend / --no-frontend.
+#
+# Output format:
+#   AGENTS.md and nested AGENTS.md stay markdown (agent-read source of truth).
+#   ARCHITECTURE and everything under docs/ are scaffolded as standalone,
+#   single-file HTML in the warm aesthetic — see references/html-style.md.
 #
 # Agent-doc detection:
 #   If the target already has CLAUDE.md, .cursorrules, GEMINI.md, etc., this
@@ -80,7 +85,15 @@ has_frontend() {
       esac
     fi
   fi
-  [[ -f "$target/index.html" ]] && return 0
+  # A top-level index.html usually signals a frontend — unless it is the
+  # docs landing page this skill scaffolds, which carries a marker comment.
+  if [[ -f "$target/index.html" ]]; then
+    if grep -q 'harness-docs:doc-index' "$target/index.html" 2>/dev/null; then
+      : # our generated docs index, not a frontend entry point
+    else
+      return 0
+    fi
+  fi
   [[ -f "$target/angular.json" ]] && return 0
   return 1
 }
@@ -132,8 +145,10 @@ copy_if_absent() {
     local pattern=""
     if [[ "$dst" == "$TARGET/AGENTS.md" ]]; then
       pattern='^| Frontend conventions'
-    elif [[ "$dst" == "$TARGET/docs/README.md" ]]; then
-      pattern='^- \[FRONTEND\.md\]'
+    elif [[ "$dst" == "$TARGET/docs/README.html" || "$dst" == "$TARGET/index.html" ]]; then
+      # The FRONTEND entry is a single <li data-frontend> line so this
+      # line-based strip removes it cleanly without orphaning markup.
+      pattern='data-frontend'
     fi
     if [[ -n "$pattern" ]]; then
       # Use a temp file for portability between BSD and GNU sed.
@@ -149,11 +164,13 @@ copy_if_absent() {
   printf "wrote:         %s\n" "$dst"
 }
 
-# Root files.
-copy_if_absent "$TEMPLATES/AGENTS.md"       "$TARGET/AGENTS.md"
-copy_if_absent "$TEMPLATES/ARCHITECTURE.md" "$TARGET/ARCHITECTURE.md"
+# Root files. AGENTS.md stays markdown; ARCHITECTURE and the index are HTML.
+# index.html is the human-facing landing page that ties every HTML doc together.
+copy_if_absent "$TEMPLATES/AGENTS.md"         "$TARGET/AGENTS.md"
+copy_if_absent "$TEMPLATES/ARCHITECTURE.html" "$TARGET/ARCHITECTURE.html"
+copy_if_absent "$TEMPLATES/index.html"        "$TARGET/index.html"
 
-# docs tree — walk every file under templates/docs/, skipping FRONTEND.md
+# docs tree — walk every file under templates/docs/, skipping FRONTEND.html
 # when the target is not a frontend project.
 #
 # Use a tempfile instead of process substitution so we can surface find's exit
@@ -166,7 +183,7 @@ if ! find "$TEMPLATES/docs" -type f -print0 > "$DOCS_LIST"; then
 fi
 while IFS= read -r -d '' file; do
   rel="${file#"$TEMPLATES/docs/"}"
-  if [[ "$rel" == "FRONTEND.md" && "$INCLUDE_FRONTEND" -eq 0 ]]; then
+  if [[ "$rel" == "FRONTEND.html" && "$INCLUDE_FRONTEND" -eq 0 ]]; then
     printf "skip (no frontend): %s\n" "$TARGET/docs/$rel"
     continue
   fi
@@ -230,16 +247,21 @@ cat <<EOF
 
 Next steps:
   1. Edit $TARGET/AGENTS.md — fill in <<PLACEHOLDER>> markers. Keep it under ~100 lines.
-  2. Edit $TARGET/ARCHITECTURE.md — draft the Codemap section from your top-level dirs.
-  3. Stub each $TARGET/docs/*.md with at least "why this doc exists" + one section.
+  2. Edit $TARGET/ARCHITECTURE.html — draft the Codemap section from your top-level dirs.
+  3. Fill each $TARGET/docs/*.html — replace the <span class="ph">&lt;&lt;...&gt;&gt;</span>
+     placeholders with real content; keep the "why this doc exists" lede.
   4. Commit. Consider adding a CI check for AGENTS.md line count and cross-link validity.
+
+HTML docs follow the warm single-file aesthetic in references/html-style.md.
+Each .html is self-contained (inline CSS, no network) so it opens by double-click.
 EOF
 
 if [[ "$INCLUDE_FRONTEND" -eq 0 ]]; then
   cat <<EOF
 
-Note: FRONTEND.md was not scaffolded; the "Frontend conventions" row was
-removed from AGENTS.md automatically. Pass --with-frontend to keep both.
+Note: FRONTEND.html was not scaffolded; the "Frontend conventions" row in
+AGENTS.md and its link in docs/README.html were removed automatically. Pass
+--with-frontend to keep them.
 EOF
 fi
 
